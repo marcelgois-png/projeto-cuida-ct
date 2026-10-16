@@ -61,8 +61,18 @@ class RequisicaoForm(forms.ModelForm):
         label="Contato",
         widget=forms.TextInput(attrs={"placeholder": "(83) 99999-9999", "inputmode": "tel"}),
     )
-    link_atendimento = forms.URLField(required=False, label="Link do Atendimento", assume_scheme="https")
-    link_sipac = forms.URLField(required=False, label="Link SIPAC", assume_scheme="https")
+    link_atendimento = forms.URLField(
+        required=False,
+        label="Link do Atendimento",
+        assume_scheme="https",
+        widget=forms.TextInput(attrs={"placeholder": "https://sipac.ufpb.br/...", "inputmode": "url"}),
+    )
+    link_sipac = forms.URLField(
+        required=False,
+        label="Link SIPAC",
+        assume_scheme="https",
+        widget=forms.TextInput(attrs={"placeholder": "https://sipac.ufpb.br/...", "inputmode": "url"}),
+    )
     situacao_requisicao = forms.CharField(
         required=False,
         label="Situação da Requisição",
@@ -131,6 +141,19 @@ class RequisicaoForm(forms.ModelForm):
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.user = user
+        # Fix: super().__init__() populates self.initial with integer FK PKs, but
+        # the ChoiceFields we build use string names/codes as values. We must
+        # override these initials before the configure methods run so the dropdowns
+        # pre-select the correct option when opening an existing instance for edit.
+        if not self.is_bound and self.instance.pk:
+            if self.instance.divisao_id and self.instance.divisao:
+                self.initial["divisao"] = clean_display_text(self.instance.divisao.nome)
+            if self.instance.tipo_servico_id and self.instance.tipo_servico:
+                self.initial["tipo_servico"] = clean_display_text(self.instance.tipo_servico.nome)
+            if self.instance.servico_id and self.instance.servico:
+                self.initial["servico"] = clean_display_text(self.instance.servico.nome)
+            if self.instance.status_sipac_id and self.instance.status_sipac:
+                self.initial["status_sipac"] = self.instance.status_sipac.codigo
         self.taxonomy_options = self._load_taxonomy_options()
         self.status_sipac_options = self._load_status_sipac_options()
         self._configure_taxonomy_fields()
