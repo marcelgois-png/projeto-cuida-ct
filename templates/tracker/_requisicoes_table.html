@@ -11,11 +11,12 @@
       {% else %}
         <col style="width: 3%;">
         <col style="width: 10%;">
-        <col style="width: 22%;">
-        <col style="width: 16%;">
+        <col style="width: 18%;">
+        <col style="width: 12%;">
+        <col style="width: 11%;">
+        <col style="width: 8%;">
+        <col style="width: 8%;">
         <col style="width: 13%;">
-        <col style="width: 10%;">
-        <col style="width: 9%;">
         <col style="width: 17%;">
       {% endif %}
     </colgroup>
@@ -48,7 +49,7 @@
             <i class="bi {% if sort_links.assunto.direction == 'asc' %}bi-arrow-up{% elif sort_links.assunto.direction == 'desc' %}bi-arrow-down{% else %}bi-arrow-down-up{% endif %}"></i>
           </a>
         </th>
-        <th class="col-requisitante">
+        <th class="col-requisitante" data-col="solicitante">
           <a
             class="table-sort-link {% if sort_links.requisitante.active %}active{% endif %}"
             href="?{{ sort_links.requisitante.querystring }}"
@@ -70,7 +71,7 @@
             <i class="bi {% if sort_links.status_sipac.direction == 'asc' %}bi-arrow-up{% elif sort_links.status_sipac.direction == 'desc' %}bi-arrow-down{% else %}bi-arrow-down-up{% endif %}"></i>
           </a>
         </th>
-        <th class="col-dias">
+        <th class="col-dias" data-col="espera">
           <a
             class="table-sort-link {% if sort_links.dias_abertura.active %}active{% endif %}"
             href="?{{ sort_links.dias_abertura.querystring }}"
@@ -84,7 +85,7 @@
         {% if public_mode %}
           <th class="col-acoes" style="white-space: nowrap;">Ver detalhes</th>
         {% else %}
-          <th class="col-situacao">
+          <th class="col-situacao" data-col="situacao">
             <a
               class="table-sort-link {% if sort_links.situacao.active %}active{% endif %}"
               href="?{{ sort_links.situacao.querystring }}"
@@ -94,6 +95,9 @@
               <span>Situa&ccedil;&atilde;o</span>
               <i class="bi {% if sort_links.situacao.direction == 'asc' %}bi-arrow-up{% elif sort_links.situacao.direction == 'desc' %}bi-arrow-down{% else %}bi-arrow-down-up{% endif %}"></i>
             </a>
+          </th>
+          <th class="col-acompanhamento" data-col="acompanhamento">
+            <span>Último Acompanhamento</span>
           </th>
           <th class="col-acoes" style="white-space: nowrap;">A&ccedil;&otilde;es</th>
         {% endif %}
@@ -121,12 +125,12 @@
               {% endif %}
             </span>
           </td>
-          <td>
+          <td data-col="solicitante">
             <div class="table-main-value">{{ item.nome_requisitante_publico|default:"-" }}</div>
             <span class="table-main-meta">{{ item.unidade_setor_snapshot|default:"-" }}</span>
           </td>
           <td><div class="table-main-value table-status-value">{{ item.status_sipac_exibicao|default:"-" }}</div></td>
-          <td>{% if item.situacao_requisicao|lower == 'ativa' %}{{ item.dias_desde_abertura|default_if_none:"-" }}{% else %}-{% endif %}</td>
+          <td data-col="espera">{% if item.situacao_requisicao|lower == 'ativa' %}{{ item.dias_desde_abertura|default_if_none:"-" }}{% else %}-{% endif %}</td>
           {% if public_mode %}
             <td>
               <a
@@ -139,13 +143,21 @@
               </a>
             </td>
           {% else %}
-            <td>
+            <td data-col="situacao">
               {% if item.situacao_requisicao|lower == 'ativa' %}
                 <span class="badge badge-success-soft"><i class="bi bi-check-circle-fill me-1"></i>Ativa</span>
               {% elif item.situacao_requisicao|lower == 'inativa' %}
                 <span class="badge badge-neutral"><i class="bi bi-dash-circle me-1"></i>Inativa</span>
               {% else %}
                 <span>{{ item.situacao_requisicao|default:"-" }}</span>
+              {% endif %}
+            </td>
+            <td data-col="acompanhamento">
+              {% if item.last_acompanhamento %}
+                <div class="table-main-value" style="white-space: normal; font-size: 0.8em; line-height: 1.3;">{{ item.last_acompanhamento.atualizacao_situacao|truncatechars:90 }}</div>
+                <span class="table-main-meta">{{ item.last_acompanhamento.data|date:"d/m/Y" }}</span>
+              {% else %}
+                <span class="text-muted small">—</span>
               {% endif %}
             </td>
             <td class="text-center">
@@ -200,7 +212,7 @@
         </tr>
       {% empty %}
         <tr>
-          <td colspan="{% if public_mode %}6{% else %}8{% endif %}" class="text-center text-muted py-4">
+          <td colspan="{% if public_mode %}6{% else %}9{% endif %}" class="text-center text-muted py-4">
             Nenhuma requisi&ccedil;&atilde;o encontrada com os filtros atuais.
           </td>
         </tr>

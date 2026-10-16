@@ -22,7 +22,81 @@
   </div>
 </div>
 
+<style>
+.requisicoes-table.hide-solicitante [data-col="solicitante"] { display: none; }
+.requisicoes-table.hide-espera [data-col="espera"] { display: none; }
+.requisicoes-table.hide-situacao [data-col="situacao"] { display: none; }
+.requisicoes-table.hide-acompanhamento [data-col="acompanhamento"] { display: none; }
+</style>
+
 <script>
+(function () {
+  var STORAGE_KEY = 'ct_sinfra_hidden_cols_v1';
+  var TOGGLEABLE = ['solicitante', 'espera', 'situacao', 'acompanhamento'];
+
+  function loadHidden() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+    catch (e) { return []; }
+  }
+
+  function saveHidden(hidden) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(hidden)); }
+    catch (e) {}
+  }
+
+  function applyHidden(hidden) {
+    var table = document.querySelector('.requisicoes-table:not(.requisicoes-table-public)');
+    if (!table) return;
+    TOGGLEABLE.forEach(function (col) {
+      table.classList.toggle('hide-' + col, hidden.indexOf(col) !== -1);
+    });
+  }
+
+  function syncCheckboxes(hidden) {
+    TOGGLEABLE.forEach(function (col) {
+      var cb = document.getElementById('col-toggle-' + col);
+      if (cb) cb.checked = hidden.indexOf(col) === -1;
+    });
+  }
+
+  function init() {
+    var hidden = loadHidden();
+    applyHidden(hidden);
+    syncCheckboxes(hidden);
+  }
+
+  // Event delegation — persiste mesmo após HTMX substituir o dropdown
+  document.addEventListener('change', function (e) {
+    var cb = e.target;
+    if (!cb.matches || !cb.matches('#column-toggle-menu input[type="checkbox"]')) return;
+    var col = cb.id.replace('col-toggle-', '');
+    var hidden = loadHidden();
+    var updated = cb.checked
+      ? hidden.filter(function (c) { return c !== col; })
+      : hidden.filter(function (c) { return c !== col; }).concat([col]);
+    saveHidden(updated);
+    applyHidden(updated);
+  });
+
+  // Re-aplica após HTMX atualizar a tabela ou o painel todo
+  document.body.addEventListener('htmx:afterSwap', function (e) {
+    var id = e.detail && e.detail.target && e.detail.target.id;
+    if (id === 'internal-lista-shell') {
+      var hidden = loadHidden();
+      applyHidden(hidden);
+      syncCheckboxes(hidden);
+    } else if (id === 'internal-results') {
+      applyHidden(loadHidden());
+    }
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
 function toggleAllRequests(master) {
   document.querySelectorAll('.requisicao-checkbox').forEach(cb => {
     cb.checked = master.checked;

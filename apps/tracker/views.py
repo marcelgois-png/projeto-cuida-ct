@@ -451,6 +451,19 @@ def table_context(
     lookup = status_sipac_lookup([item.status_sipac.codigo if item.status_sipac else "" for item in page_items])
     for item in page_items:
         item.status_sipac_exibicao = status_sipac_display(item.status_sipac, lookup)
+    if not public and page_items:
+        page_pks = [item.pk for item in page_items]
+        latest_qs = list(
+            AcompanhamentoRequisicao.objects.filter(requisicao_id__in=page_pks)
+            .order_by("requisicao_id", "-data", "-criado_em", "-pk")
+            .values("requisicao_id", "atualizacao_situacao", "data")
+        )
+        latest_map: dict[int, dict] = {}
+        for a in latest_qs:
+            if a["requisicao_id"] not in latest_map:
+                latest_map[a["requisicao_id"]] = a
+        for item in page_items:
+            item.last_acompanhamento = latest_map.get(item.pk)
     page_obj.object_list = page_items
     current_sort = request.GET.get("sort", "codigo").strip()
     current_dir = request.GET.get("dir", "desc").strip().lower()
