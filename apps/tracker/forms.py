@@ -160,6 +160,10 @@ class RequisicaoForm(forms.ModelForm):
         self._configure_status_field()
         self._configure_predio_field()
 
+        self.fields["divisao"].required = True
+        self.fields["tipo_servico"].required = True
+        self.fields["servico"].required = True
+
         for name, field in self.fields.items():
             if isinstance(field.widget, forms.HiddenInput):
                 continue

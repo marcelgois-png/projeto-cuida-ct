@@ -12,7 +12,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import F, Prefetch, Q, QuerySet
+from django.db.models import F, Max, Prefetch, Q, QuerySet
 from django.forms.models import model_to_dict
 from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -1254,9 +1254,11 @@ class PublicControlPanelView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        ultima_atualizacao = Requisicao.objects.aggregate(Max("atualizado_em"))["atualizado_em__max"]
         context.update(
             {
                 "today": date.today(),
+                "ultima_atualizacao": ultima_atualizacao,
                 **_control_panel_shell_context(self.request),
             }
         )
@@ -1877,10 +1879,10 @@ def cadastro_lote_upload(request: HttpRequest) -> HttpResponse:
         )
         if len(erros) > limite:
             detalhes += f"; (e mais {len(erros) - limite} linha(s) com erro)"
-        messages.warning(
+        messages.error(
             request,
-            f"{len(erros)} linha(s) não foram importadas. Corrija e reenvie apenas "
-            f"as linhas com problema. Detalhes — {detalhes}",
+            f"⚠ {len(erros)} linha(s) NÃO foram importadas por dados inválidos ou ausentes. "
+            f"Corrija e reenvie apenas as linhas com problema. Detalhes — {detalhes}",
         )
     if not total and not erros:
         messages.info(

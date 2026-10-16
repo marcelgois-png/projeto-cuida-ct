@@ -74,17 +74,17 @@
         </div>
         <div class="row g-3">
           <div class="col-md-4">
-            <label for="{{ form.divisao.id_for_label }}" class="form-label fw-semibold">{{ form.divisao.label }}</label>
+            <label for="{{ form.divisao.id_for_label }}" class="form-label fw-semibold">{{ form.divisao.label }} <span class="text-danger" aria-hidden="true">*</span></label>
             {{ form.divisao }}
             {% for error in form.divisao.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
           </div>
           <div class="col-md-4">
-            <label for="{{ form.tipo_servico.id_for_label }}" class="form-label fw-semibold">{{ form.tipo_servico.label }}</label>
+            <label for="{{ form.tipo_servico.id_for_label }}" class="form-label fw-semibold">{{ form.tipo_servico.label }} <span class="text-danger" aria-hidden="true">*</span></label>
             {{ form.tipo_servico }}
             {% for error in form.tipo_servico.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
           </div>
           <div class="col-md-4">
-            <label for="{{ form.servico.id_for_label }}" class="form-label fw-semibold">{{ form.servico.label }}</label>
+            <label for="{{ form.servico.id_for_label }}" class="form-label fw-semibold">{{ form.servico.label }} <span class="text-danger" aria-hidden="true">*</span></label>
             {{ form.servico }}
             {% for error in form.servico.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
           </div>

@@ -4,7 +4,7 @@
 {% block title %}Painel de Controle CT | SINFRA{% endblock %}
 
 {% block topbar_meta %}
-  <span class="topbar-badge">Atualizado em {{ today|date:"d/m/Y" }}</span>
+  <span class="topbar-badge">Dados atualizados em {% if ultima_atualizacao %}{{ ultima_atualizacao|date:"d/m/Y" }}{% else %}{{ today|date:"d/m/Y" }}{% endif %}</span>
 {% endblock %}
 
 {% block content %}
