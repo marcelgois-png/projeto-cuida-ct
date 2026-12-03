@@ -2,6 +2,7 @@
   <div class="filter-bar uniform-filter-bar mb-4">
     <form
       id="orcamento-filters"
+      data-filtros-alvo="#orcamento-filtros-campos"
       method="get"
       action="{% url 'internal-orcamento-panel' %}"
       hx-get="{% url 'internal-orcamento-panel' %}"
@@ -24,7 +25,7 @@
       <div id="orcamento-bulk-selected"></div>
     </form>
 
-    <div class="uniform-filter-form">
+    <div class="uniform-filter-form" id="orcamento-filtros-campos">
       <div class="uniform-filter-heading">
         <h3 class="section-title mb-0"><i class="bi bi-funnel"></i>FILTROS</h3>
       </div>

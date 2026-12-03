@@ -1,15 +1,19 @@
-{% load static %}
+{% load static tracker_tags %}
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}CT → SINFRA{% endblock %}</title>
+  <title>{% block title %}Cuida CT{% endblock %}</title>
   <link rel="icon" type="image/png" href="{% static 'img/favicon-ct.png' %}?v=2">
 
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/font/bootstrap-icons.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+  <link rel="stylesheet" href="{% static 'css/identidade-ct.css' %}">
 
   <script src="{% static 'vendor/htmx/htmx.min.js' %}"></script>
   <script src="{% static 'vendor/chartjs/chart.umd.js' %}"></script>
@@ -17,241 +21,111 @@
 </head>
 <body{% if request.resolver_match.app_name == 'processos' %} class="modulo-processos"{% endif %}>
 
-<!-- ── TOPBAR ──────────────────────────────────────────────────────── -->
-<header id="topbar">
-  {% if request.user.is_authenticated %}
-    <button id="btn-hamburger" aria-label="Alternar menu lateral">
-      <i class="bi bi-list"></i>
-    </button>
-  {% endif %}
+<!-- ── BARRA SUPERIOR (padrão dos painéis do CT) ───────────────────── -->
+<header id="topbar" class="topo">
+  <button id="btn-hamburger" class="hamb" type="button" aria-label="Recolher ou abrir o menu" aria-controls="sidebar" aria-expanded="true">{% icone "menu" %}</button>
 
-  <div class="tb-brand">
-    <a href="https://www.ct.ufpb.br/" class="tb-logo-link" target="_blank" rel="noopener noreferrer" aria-label="Ir para o site do CT">
-      <img src="{% static 'img/ct-logo.png' %}" alt="Logo CT" class="tb-logo">
-    </a>
-    <a href="{% url 'public-dashboard' %}" class="tb-title-link text-decoration-none" aria-label="Ir para a home do aplicativo">
-      <span class="tb-title">Sistema de Acompanhamento da Manutenção Predial do Centro de Tecnologia</span>
-    </a>
+  <a class="marca-ct" href="https://www.ct.ufpb.br/" target="_blank" rel="noopener" title="Centro de Tecnologia da UFPB">
+    <img src="{% static 'img/ct-logo-branca.png' %}" alt="Centro de Tecnologia UFPB">
+  </a>
+
+  <div class="titulo-rel">
+    <h1><a class="home" href="{% url 'public-dashboard' %}" title="Voltar ao início">Cuida CT</a></h1>
+    <span>
+      {% if request.resolver_match.app_name == 'processos' %}Manutenção predial · Processos
+      {% elif request.resolver_match.url_name == 'hub-modulo' or '/painel/' in request.path %}Manutenção predial · Área interna
+      {% else %}Manutenção predial · Painel público{% endif %}
+    </span>
   </div>
 
   <div id="user-area">
     {% block topbar_meta %}{% endblock %}
+    <a class="insta" href="https://www.instagram.com/ctufpb/" target="_blank" rel="noopener" title="Instagram do CT/UFPB">{% icone "instagram" %}<span>@ctufpb</span></a>
     {% if request.user.is_authenticated %}
       <div class="dropdown">
-        <button class="usr-btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" style="padding-left:0; border:none; background:transparent; display:flex; align-items:center; gap:0.5rem; color:var(--ct-primary-subtle);">
+        <button class="entrar logado dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
           {% if request.user.foto %}
-            <img src="{{ request.user.foto.url }}" alt="Foto" class="rounded-circle" style="width: 32px; height: 32px; object-fit: cover; border: 2px solid var(--ct-primary-subtle);">
+            <img src="{{ request.user.foto.url }}" alt="" class="usr-foto">
           {% else %}
-            <span class="usr-avatar">
-              {{ request.user.nome_completo|default:request.user.username|slice:":1"|upper }}
-            </span>
+            <span class="usr-avatar">{{ request.user.nome_completo|default:request.user.username|slice:":1"|upper }}</span>
           {% endif %}
-          <span class="d-none d-md-inline" style="font-weight: 600;">
-            {{ request.user.nome_completo|default:request.user.username|truncatechars:15 }}
-          </span>
-          <i class="bi bi-chevron-down" style="font-size:.6rem;opacity:.7"></i>
+          <span class="usr-nome">{{ request.user.nome_completo|default:request.user.username|truncatechars:18 }}</span>
+          {% icone "chevron" "ic ic-sm" %}
         </button>
-        <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1" style="min-width:200px;font-family:'Open Sans',sans-serif;font-size:1rem; padding: 0.5rem 0;">
-          <li>
-            <div class="dropdown-header text-muted py-2" style="font-size: 1.1rem; color: #555 !important;">
-              {% if request.user.matricula %}Mat. {{ request.user.matricula }}{% else %}Mat. não informada{% endif %}
-            </div>
-          </li>
-          <li>
-            <a class="dropdown-item py-2" href="#">
-              <i class="bi bi-person-gear me-2"></i>Meu Perfil
-            </a>
-          </li>
-          <li>
-            <a class="dropdown-item py-2" href="#">
-              <i class="bi bi-key me-2"></i>Alterar Senha
-            </a>
-          </li>
+        <ul class="dropdown-menu dropdown-menu-end menu-usuario">
+          <li><div class="dropdown-header">{% if request.user.matricula %}Mat. {{ request.user.matricula }}{% else %}Matrícula não informada{% endif %}</div></li>
           {% if request.user.is_admin %}
-          <li><hr class="dropdown-divider my-1"></li>
-          <li>
-            <a class="dropdown-item py-2" href="{% url 'user-list' %}">
-              <i class="bi bi-people me-2"></i>Usu&aacute;rios
-            </a>
-          </li>
-          <li>
-            <a class="dropdown-item py-2" href="{% url 'internal-gestao-listas' %}">
-              <i class="bi bi-list-check me-2"></i>Gest&atilde;o de Listas
-            </a>
-          </li>
-          <li>
-            <a class="dropdown-item py-2" href="/admin/" target="_blank" rel="noopener noreferrer">
-              <i class="bi bi-shield-lock me-2"></i>Admin Django
-              <i class="bi bi-box-arrow-up-right ms-1" style="font-size:.7rem;opacity:.5;"></i>
-            </a>
-          </li>
+            <li><a class="dropdown-item" href="{% url 'user-list' %}">{% icone "usuarios" %}Usuários</a></li>
+            <li><a class="dropdown-item" href="{% url 'internal-gestao-listas' %}">{% icone "listas" %}Gestão de listas</a></li>
+            <li><a class="dropdown-item" href="/admin/" target="_blank" rel="noopener noreferrer">{% icone "escudo" %}Admin Django</a></li>
+            <li><hr class="dropdown-divider"></li>
           {% endif %}
-          <li><hr class="dropdown-divider my-1"></li>
           <li>
             <form method="post" action="{% url 'logout' %}">
               {% csrf_token %}
-              <button type="submit" class="dropdown-item text-danger py-2">
-                <i class="bi bi-box-arrow-right me-2"></i>Sair
-              </button>
+              <button type="submit" class="dropdown-item sair">{% icone "sair" %}Sair</button>
             </form>
           </li>
         </ul>
       </div>
     {% else %}
-      <a href="{% url 'login' %}" class="btn btn-topbar">
-        <i class="bi bi-box-arrow-in-right me-1"></i>Entrar
-      </a>
+      <a href="{% url 'login' %}" class="entrar">{% icone "entrar" %}<span>Entrar</span></a>
     {% endif %}
   </div>
 </header>
 
-<!-- ── SIDEBAR ─────────────────────────────────────────────────────── -->
+<!-- ── MENU LATERAL ────────────────────────────────────────────────── -->
 {% block sidebar %}
-{% if request.user.is_authenticated %}
-<nav id="sidebar">
-  <div class="sb-nav">
+{% with rn=request.resolver_match.url_name app=request.resolver_match.app_name %}
+<nav id="sidebar" class="lateral" aria-label="Menu do Cuida CT">
 
-    <a href="{% url 'hub-modulo' %}" class="sb-trocar-modulo" data-sb-label="Trocar módulo">
-      <i class="bi bi-arrow-left-short"></i>
-      <span class="sb-txt">Trocar m&oacute;dulo</span>
-    </a>
+  <div class="rot">Painel público</div>
+  <a href="{% url 'public-dashboard' %}" class="item" title="Início"{% if rn == 'public-dashboard' %} aria-current="page"{% endif %}>{% icone "inicio" %}<span>Início</span></a>
+  <a href="{% url 'public-dashboard' %}?consulta=requisicoes" class="item" data-consulta="requisicoes" title="Consultar requisições">{% icone "busca" %}<span>Consultar requisições</span></a>
+  <a href="{% url 'public-control-panel' %}" class="item" title="Painel de requisições"{% if rn == 'public-control-panel' %} aria-current="page"{% endif %}>{% icone "painel" %}<span>Painel de requisições</span></a>
+  <a href="{% url 'public-dashboard' %}?consulta=processos" class="item" data-consulta="processos" title="Consultar processos">{% icone "processo" %}<span>Consultar processos</span></a>
+  <a href="{% url 'processos:painel-controle' %}" class="item" title="Painel de processos"{% if app == 'processos' and rn == 'painel-controle' %} aria-current="page"{% endif %}>{% icone "painel" %}<span>Painel de processos</span></a>
+  <a href="https://atendimento.ct.ufpb.br/index.php?category=9&amp;a=add" class="item" target="_blank" rel="noopener noreferrer" title="Pedir manutenção">{% icone "atendimento" %}<span>Pedir manutenção</span></a>
 
-    {# ── Sidebar do Módulo de Processos ─────────────────────────────── #}
-    {% if request.resolver_match.app_name == 'processos' %}
-
-      <div class="sb-section">Gestão de Processos</div>
-
-      <a href="{% url 'processos:cadastro' %}"
-         class="sb-link {% if request.resolver_match.url_name == 'cadastro' or request.resolver_match.url_name == 'cadastro-novo' %}active{% endif %}"
-         data-sb-label="Cadastrar Processo">
-        <i class="bi bi-folder-plus"></i>
-        <span class="sb-txt">Cadastrar Processo</span>
-      </a>
-
-      <a href="{% url 'processos:lista' %}"
-         class="sb-link {% if request.resolver_match.url_name == 'lista' %}active{% endif %}"
-         data-sb-label="Lista de Processos">
-        <i class="bi bi-folder2-open"></i>
-        <span class="sb-txt">Lista de Processos</span>
-      </a>
-
-      <a href="{% url 'processos:priorizacao-az' %}"
-         class="sb-link {% if request.resolver_match.url_name == 'priorizacao-az' %}active{% endif %}"
-         data-sb-label="Priorização A-Z">
-        <i class="bi bi-sort-alpha-down"></i>
-        <span class="sb-txt">Priorização A-Z</span>
-      </a>
-
-      <a href="{% url 'processos:empenhos' %}"
-         class="sb-link {% if request.resolver_match.url_name == 'empenhos' %}active{% endif %}"
-         data-sb-label="Empenhos">
-        <i class="bi bi-cash-stack"></i>
-        <span class="sb-txt">Empenhos</span>
-      </a>
-
-      <div class="sb-section">Acompanhamento</div>
-
-      <a href="{% url 'public-dashboard' %}"
-         class="sb-link"
-         data-sb-label="Painel público">
-        <i class="bi bi-globe-americas"></i>
-        <span class="sb-txt">Painel público</span>
-      </a>
-
-      <a href="{% url 'processos:painel-controle' %}"
-         class="sb-link {% if request.resolver_match.url_name == 'painel-controle' %}active{% endif %}"
-         data-sb-label="Painel de Processos">
-        <i class="bi bi-bar-chart-line"></i>
-        <span class="sb-txt">Painel de Processos</span>
-      </a>
-
-    {# ── Sidebar do Módulo de Requisições (padrão) ──────────────────── #}
-    {% else %}
-
+  {% if request.user.is_authenticated %}
+    {% if app == 'processos' %}
       {% if request.user.is_operator %}
-        <div class="sb-section">Gestão de requisições</div>
-
-        <a href="{% url 'internal-cadastro' %}"
-           class="sb-link {% if request.resolver_match.url_name == 'internal-cadastro' or request.resolver_match.url_name == 'importacao-upload' %}active{% endif %}"
-           data-sb-label="Cadastro de Requisições">
-          <i class="bi bi-plus-square"></i>
-          <span class="sb-txt">Cadastro de Requisições</span>
-        </a>
-
-        <a href="{% url 'internal-lista' %}"
-           class="sb-link {% if request.resolver_match.url_name == 'internal-lista' or request.resolver_match.url_name == 'internal-requisicoes-table' or request.resolver_match.url_name == 'requisicao-create' or request.resolver_match.url_name == 'requisicao-update' %}active{% endif %}"
-           data-sb-label="Lista de Requisições">
-          <i class="bi bi-clipboard2-check"></i>
-          <span class="sb-txt">Lista de Requisições</span>
-        </a>
-
-        <a href="{% url 'internal-priorizacao' %}"
-           class="sb-link {% if request.resolver_match.url_name == 'internal-priorizacao' %}active{% endif %}"
-           data-sb-label="Priorização GUT">
-          <i class="bi bi-sort-numeric-down"></i>
-          <span class="sb-txt">Priorização GUT</span>
-        </a>
-
-        <a href="{% url 'internal-visitas' %}"
-           class="sb-link {% if request.resolver_match.url_name == 'internal-visitas' %}active{% endif %}"
-           data-sb-label="Visitas Programadas">
-          <i class="bi bi-calendar-week"></i>
-          <span class="sb-txt">Visitas Programadas</span>
-        </a>
-
-        <a href="{% url 'internal-orcamento' %}"
-           class="sb-link {% if request.resolver_match.url_name == 'internal-orcamento' %}active{% endif %}"
-           data-sb-label="Orçamento">
-          <i class="bi bi-cash-stack"></i>
-          <span class="sb-txt">Orçamento</span>
-        </a>
+        <div class="rot">Gestão de processos</div>
+        <a href="{% url 'processos:cadastro' %}" class="item" title="Cadastrar processo"{% if rn == 'cadastro' or rn == 'cadastro-novo' %} aria-current="page"{% endif %}>{% icone "novo" %}<span>Cadastrar processo</span></a>
+        <a href="{% url 'processos:lista' %}" class="item" title="Lista de processos"{% if rn == 'lista' %} aria-current="page"{% endif %}>{% icone "lista" %}<span>Lista de processos</span></a>
+        <a href="{% url 'processos:priorizacao-az' %}" class="item" title="Priorização A-Z"{% if rn == 'priorizacao-az' %} aria-current="page"{% endif %}>{% icone "ordenar" %}<span>Priorização A-Z</span></a>
+        <a href="{% url 'processos:empenhos' %}" class="item" title="Empenhos"{% if rn == 'empenhos' %} aria-current="page"{% endif %}>{% icone "dinheiro" %}<span>Empenhos</span></a>
       {% endif %}
-
+    {% else %}
+      {% if request.user.is_operator %}
+        <div class="rot">Gestão de requisições</div>
+        <a href="{% url 'internal-cadastro' %}" class="item" title="Cadastrar requisição"{% if rn == 'internal-cadastro' %} aria-current="page"{% endif %}>{% icone "novo" %}<span>Cadastrar requisição</span></a>
+        <a href="{% url 'internal-lista' %}" class="item" title="Lista de requisições"{% if rn == 'internal-lista' or rn == 'requisicao-create' or rn == 'requisicao-update' or rn == 'internal-requisicao-detail' %} aria-current="page"{% endif %}>{% icone "lista" %}<span>Lista de requisições</span></a>
+        <a href="{% url 'internal-priorizacao' %}" class="item" title="Priorização GUT"{% if rn == 'internal-priorizacao' %} aria-current="page"{% endif %}>{% icone "ordenar" %}<span>Priorização GUT</span></a>
+        <a href="{% url 'internal-visitas' %}" class="item" title="Visitas programadas"{% if rn == 'internal-visitas' %} aria-current="page"{% endif %}>{% icone "calendario" %}<span>Visitas programadas</span></a>
+        <a href="{% url 'internal-orcamento' %}" class="item" title="Orçamento"{% if rn == 'internal-orcamento' %} aria-current="page"{% endif %}>{% icone "dinheiro" %}<span>Orçamento</span></a>
+      {% endif %}
       {% if request.user.is_director %}
-        <div class="sb-section">Gestão de Decisões</div>
-
-        <a href="{% url 'internal-decisoes' %}"
-           class="sb-link {% if request.resolver_match.url_name == 'internal-decisoes' %}active{% endif %}"
-           data-sb-label="Mesa da Direção">
-          <i class="bi bi-briefcase"></i>
-          <span class="sb-txt">Mesa da Direção</span>
-          {% if sidebar_decisoes_count %}<span class="badge bg-danger rounded-pill">{{ sidebar_decisoes_count }}</span>{% endif %}
-        </a>
-
-        <a href="{% url 'internal-encaminhamentos' %}"
-           class="sb-link {% if request.resolver_match.url_name == 'internal-encaminhamentos' %}active{% endif %}"
-           data-sb-label="Mesa da Assessoria">
-          <i class="bi bi-send-check"></i>
-          <span class="sb-txt">Mesa da Assessoria</span>
-          {% if sidebar_assessoria_count %}<span class="badge bg-danger rounded-pill">{{ sidebar_assessoria_count }}</span>{% endif %}
-        </a>
+        <div class="rot">Decisões</div>
+        <a href="{% url 'internal-decisoes' %}" class="item" title="Mesa da Direção"{% if rn == 'internal-decisoes' %} aria-current="page"{% endif %}>{% icone "decisao" %}<span>Mesa da Direção</span>{% if sidebar_decisoes_count %}<b class="qt-al">{{ sidebar_decisoes_count }}</b>{% endif %}</a>
+        <a href="{% url 'internal-encaminhamentos' %}" class="item" title="Mesa da Assessoria"{% if rn == 'internal-encaminhamentos' %} aria-current="page"{% endif %}>{% icone "enviar" %}<span>Mesa da Assessoria</span>{% if sidebar_assessoria_count %}<b class="qt-al">{{ sidebar_assessoria_count }}</b>{% endif %}</a>
       {% endif %}
+    {% endif %}
+    <div class="rot">Área interna</div>
+    <a href="{% url 'hub-modulo' %}" class="item" title="Trocar módulo">{% icone "voltar" %}<span>Trocar módulo</span></a>
+  {% else %}
+    <div class="rot">Equipe do CT</div>
+    <a href="{% url 'login' %}" class="item" title="Entrar">{% icone "entrar" %}<span>Entrar</span></a>
+  {% endif %}
 
-      <div class="sb-section">Acompanhamento</div>
-
-      <a href="{% url 'public-dashboard' %}"
-         class="sb-link {% if request.resolver_match.url_name == 'public-dashboard' or request.resolver_match.url_name == 'public-requisicoes-table' %}active{% endif %}"
-         data-sb-label="Painel Público">
-        <i class="bi bi-globe-americas"></i>
-        <span class="sb-txt">Painel Público</span>
-      </a>
-
-      <a href="{% url 'public-control-panel' %}"
-         class="sb-link {% if request.resolver_match.url_name == 'public-control-panel' or request.resolver_match.url_name == 'public-control-panel-content' %}active{% endif %}"
-         data-sb-label="Painel de Requisições">
-        <i class="bi bi-kanban"></i>
-        <span class="sb-txt">Painel de Requisições</span>
-      </a>
-
-    {% endif %}{# fim if app_name == 'processos' #}
-
-  </div>
+  <div class="rodape-lat">Centro de Tecnologia · UFPB</div>
 </nav>
-{% endif %}
+<div class="veu" id="veu"></div>
+{% endwith %}
 {% endblock sidebar %}
 
 <!-- ── MAIN WRAPPER ────────────────────────────────────────────────── -->
-<div id="main-wrapper" class="{% block main_wrapper_class %}{% if not request.user.is_authenticated %}mw-no-sb{% endif %}{% endblock %}">
+<div id="main-wrapper" class="{% block main_wrapper_class %}{% endblock %}">
 
   {% if messages %}
     <div class="px-4 pt-3">
@@ -268,8 +142,8 @@
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="text-center text-muted small py-3 border-top bg-white">
-    Centro de Tecnologia / UFPB &nbsp;·&nbsp; Sistema de acompanhamento das requisições de manutenção
+  <footer class="rodape">
+    Centro de Tecnologia da UFPB · Cuida CT, acompanhamento da manutenção predial
   </footer>
 </div>
 
@@ -283,69 +157,33 @@
     if (token) evt.detail.headers['X-CSRFToken'] = token.split('=')[1];
   });
 
-  /* ── Sidebar (padrão IRP) ── */
-  const sidebar   = document.getElementById('sidebar');
-  const mainWrap  = document.getElementById('main-wrapper');
-  const hamburger = document.getElementById('btn-hamburger');
-  const isMobile  = function () { return window.innerWidth < 992; };
-  let sbTooltips  = [];
-
-  function disposeTooltips() {
-    sbTooltips.forEach(function (t) { try { t.dispose(); } catch (e) {} });
-    sbTooltips = [];
-  }
-
-  function initTooltips() {
-    if (!sidebar) return;
-    sidebar.querySelectorAll('.sb-link[data-sb-label]').forEach(function (el) {
-      sbTooltips.push(new bootstrap.Tooltip(el, {
-        title: el.dataset.sbLabel,
-        placement: 'right',
-        trigger: 'hover',
-        boundary: 'window'
-      }));
-    });
-  }
-
-  function setSidebar(collapsed) {
-    disposeTooltips();
-    if (collapsed) {
-      sidebar && sidebar.classList.add('sb-col');
-      mainWrap && mainWrap.classList.add('mw-exp');
-      initTooltips();
-    } else {
-      sidebar && sidebar.classList.remove('sb-col');
-      mainWrap && mainWrap.classList.remove('mw-exp');
+  /* ── Menu lateral: recolher no computador, gaveta no celular ── */
+  (function () {
+    var body = document.body;
+    var sidebar = document.getElementById('sidebar');
+    var hamb = document.getElementById('btn-hamburger');
+    var veu = document.getElementById('veu');
+    var celular = function () { return window.matchMedia('(max-width: 820px)').matches; };
+    if (!sidebar) { body.classList.add('sem-lateral'); return; }
+    try { if (localStorage.getItem('cuida-menu-recolhido') === '1') body.classList.add('recolhido'); } catch (e) {}
+    function sync() {
+      hamb.setAttribute('aria-expanded', celular() ? String(body.classList.contains('menu-aberto')) : String(!body.classList.contains('recolhido')));
     }
-    try { localStorage.setItem('ct-sb-col', collapsed ? '1' : '0'); } catch (e) {}
-  }
-
-  /* Restaurar estado desktop */
-  if (sidebar && !isMobile()) {
-    try {
-      if (localStorage.getItem('ct-sb-col') === '1') setSidebar(true);
-    } catch (e) {}
-  }
-
-  if (hamburger) {
-    hamburger.addEventListener('click', function () {
-      if (isMobile()) {
-        sidebar && sidebar.classList.toggle('sb-mobile-open');
+    hamb.addEventListener('click', function () {
+      if (celular()) {
+        body.classList.toggle('menu-aberto');
       } else {
-        setSidebar(!sidebar.classList.contains('sb-col'));
+        body.classList.toggle('recolhido');
+        try { localStorage.setItem('cuida-menu-recolhido', body.classList.contains('recolhido') ? '1' : '0'); } catch (e) {}
       }
+      sync();
     });
-  }
-
-  /* Fechar sidebar mobile ao clicar fora */
-  document.addEventListener('click', function (e) {
-    if (isMobile() && sidebar && sidebar.classList.contains('sb-mobile-open')) {
-      if (!sidebar.contains(e.target) && e.target !== hamburger) {
-        sidebar.classList.remove('sb-mobile-open');
-      }
-    }
-  });
+    if (veu) veu.addEventListener('click', function () { body.classList.remove('menu-aberto'); sync(); });
+    sidebar.addEventListener('click', function (e) { if (e.target.closest('a.item') && celular()) { body.classList.remove('menu-aberto'); sync(); } });
+    sync();
+  }());
 </script>
+<script src="{% static 'js/filtros-ct.js' %}"></script>
 {% block extra_scripts %}
 <script>
   /* ── Vinculação Status SIPAC ↔ Ativa/Inativa ─────────────────────────
@@ -447,4 +285,5 @@
   }());
 </script>
 {% endblock %}
+</body>
 </html>
