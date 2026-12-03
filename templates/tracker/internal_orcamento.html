@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load tracker_tags %}
 
-{% block title %}Or&ccedil;amento | CT &rarr; SINFRA{% endblock %}
+{% block title %}Or&ccedil;amento | Cuida CT{% endblock %}
 
 {% block content %}
 <div class="page-toolbar">
@@ -121,11 +121,10 @@
     if (!filterForm) {
       return;
     }
-    if (typeof filterForm.requestSubmit === 'function') {
-      filterForm.requestSubmit();
-      return;
-    }
-    filterForm.submit();
+    /* htmx.trigger em vez de requestSubmit: se o htmx ainda não tiver
+       processado o formulário (logo depois de uma troca), um submit nativo
+       levaria o navegador para o fragmento /painel/orcamento/painel/ sem layout. */
+    htmx.trigger(filterForm, 'submit');
   }
 
   function clearBudgetFilters() {
@@ -192,6 +191,11 @@
   document.addEventListener('change', function (event) {
     const target = event.target;
     if (!target || target.getAttribute('form') !== 'orcamento-filters') {
+      return;
+    }
+    /* O campo de busca removido pela troca do htmx dispara "change" ao perder
+       o foco; esse evento é do campo antigo e não deve filtrar de novo. */
+    if (!document.body.contains(target)) {
       return;
     }
     submitBudgetFilters();
