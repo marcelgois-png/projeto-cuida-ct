@@ -48,15 +48,6 @@ REQUISICAO_CONVERTIDA_PROCESSO_MENSAGEM = (
 
 # ── helpers ───────────────────────────────────────────────────────────────────
 
-def _filter_context():
-    """Contexto compartilhado para filtros da lista."""
-    return {
-        "status_list":       StatusProcesso.objects.filter(ativo=True).order_by("ordem"),
-        "predio_list":       Predio.objects.order_by("nome"),
-        "tipo_ambiente_list": TipoAmbiente.objects.filter(ativo=True).order_by("nome"),
-    }
-
-
 def _status_requisicao_convertida_em_processo():
     status, _ = StatusRequisicao.objects.get_or_create(
         codigo=REQUISICAO_CONVERTIDA_PROCESSO_STATUS,
@@ -114,27 +105,66 @@ def _marcar_requisicoes_convertidas_em_processo(requisicoes, processo, user):
             )
 
 
-def _apply_filters(qs, q):
-    """Aplica os parâmetros GET como filtros ao queryset de Processo."""
-    if q.get("busca"):
-        termo = q["busca"].strip()
-        qs = qs.filter(numero_processo__icontains=termo) | qs.filter(assunto__icontains=termo)
-    if q.get("status"):
-        qs = qs.filter(status__id=q["status"])
-    if q.get("predio"):
-        qs = qs.filter(predio__id=q["predio"])
-    if q.get("tipo_ambiente"):
-        qs = qs.filter(tipo_ambiente__id=q["tipo_ambiente"])
-    if q.get("unidade_origem"):
-        qs = qs.filter(unidade_origem__icontains=q["unidade_origem"].strip())
-    if q.get("interessado"):
-        qs = qs.filter(interessados__nome__icontains=q["interessado"].strip())
-    if q.get("az"):
-        if q["az"] == "_vazio":
+def _apply_filters(qs, q, exclude=()):
+    """Aplica os parâmetros GET como filtros ao queryset de Processo.
+
+    `exclude` deixa de fora alguns filtros; é usado para montar as opções de
+    cada campo a partir do recorte dos demais (filtros que se ajustam entre si).
+    """
+    def valor(chave):
+        return "" if chave in exclude else (q.get(chave) or "").strip()
+
+    if termo := valor("busca"):
+        qs = qs.filter(Q(numero_processo__icontains=termo) | Q(assunto__icontains=termo))
+    if (status := valor("status")).isdigit():
+        qs = qs.filter(status_id=status)
+    if (predio := valor("predio")).isdigit():
+        qs = qs.filter(predio_id=predio)
+    if (tipo_ambiente := valor("tipo_ambiente")).isdigit():
+        qs = qs.filter(tipo_ambiente_id=tipo_ambiente)
+    if unidade := valor("unidade_origem"):
+        qs = qs.filter(unidade_origem__icontains=unidade)
+    if interessado := valor("interessado"):
+        qs = qs.filter(interessados__nome__icontains=interessado)
+    if az := valor("az"):
+        if az == "_vazio":
             qs = qs.filter(classificacao_az="")
         else:
-            qs = qs.filter(classificacao_az__iexact=q["az"])
+            qs = qs.filter(classificacao_az__iexact=az)
     return qs.distinct()
+
+
+def _opcoes_filtros(base_qs, q, aplicar=_apply_filters):
+    """Opções de cada filtro calculadas com os demais filtros aplicados.
+
+    Assim cada lista mostra só o que existe no recorte atual. O valor já
+    selecionado continua na lista, mesmo que o recorte o tenha zerado.
+    """
+    def valores(chave, campo):
+        recorte = aplicar(base_qs, q, exclude={chave})
+        return set(recorte.order_by().values_list(campo, flat=True).distinct())
+
+    def ids(chave, campo):
+        encontrados = {pk for pk in valores(chave, campo) if pk}
+        selecionado = (q.get(chave) or "").strip()
+        if selecionado.isdigit():
+            encontrados.add(int(selecionado))
+        return encontrados
+
+    unidades = {u for u in valores("unidade_origem", "unidade_origem") if u}
+    if selecionada := (q.get("unidade_origem") or "").strip():
+        unidades.add(selecionada)
+    classificacoes = {(c or "").strip().upper() for c in valores("az", "classificacao_az")}
+    return {
+        "status_list": StatusProcesso.objects.filter(pk__in=ids("status", "status_id")).order_by("ordem", "nome"),
+        "predio_list": Predio.objects.filter(pk__in=ids("predio", "predio_id")).order_by("nome"),
+        "tipo_ambiente_list": TipoAmbiente.objects.filter(
+            pk__in=ids("tipo_ambiente", "tipo_ambiente_id")
+        ).order_by("nome"),
+        "unidade_list": sorted(unidades, key=str.lower),
+        "az_options": [letra for letra in "ABCDE" if letra in classificacoes or (q.get("az") or "").upper() == letra],
+        "az_tem_vazio": "" in classificacoes or q.get("az") == "_vazio",
+    }
 
 
 def _az_rank_expression():
@@ -190,18 +220,20 @@ class ProcessosListaView(LoginRequiredMixin, ListView):
     context_object_name = "processos"
     paginate_by = None
 
-    def get_queryset(self):
-        qs = (
+    def base_queryset(self):
+        return (
             Processo.objects
             .select_related("status", "predio", "tipo_ambiente")
             .order_by("-data_abertura", "numero_processo")
         )
-        return _apply_filters(qs, self.request.GET)
+
+    def get_queryset(self):
+        return _apply_filters(self.base_queryset(), self.request.GET)
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx.update(_filter_context())
-        ctx["total"] = self.get_queryset().count()
+        ctx.update(_opcoes_filtros(self.base_queryset(), self.request.GET))
+        ctx["total"] = self.object_list.count()
         ctx["filtros"] = self.request.GET
         return ctx
 
@@ -490,8 +522,8 @@ class PriorizacaoAZView(LoginRequiredMixin, ListView):
     template_name = "processos/priorizacao_az.html"
     context_object_name = "processos"
 
-    def get_queryset(self):
-        qs = (
+    def base_queryset(self):
+        return (
             Processo.objects
             .filter(status__ativo=True)
             .exclude(situacao_sipac__nome__iexact="ARQUIVADO")
@@ -499,11 +531,13 @@ class PriorizacaoAZView(LoginRequiredMixin, ListView):
             .annotate(_az_rank=_az_rank_expression())
             .order_by("_az_rank", "-data_abertura")
         )
-        return _apply_filters(qs, self.request.GET)
+
+    def get_queryset(self):
+        return _apply_filters(self.base_queryset(), self.request.GET)
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx.update(_filter_context())
+        ctx.update(_opcoes_filtros(self.base_queryset(), self.request.GET))
         ctx["filtros"] = self.request.GET
         return ctx
 
@@ -532,27 +566,21 @@ def _processos_panel_base_queryset():
     )
 
 
-def _processos_panel_filtered_queryset(request):
-    qs = _apply_filters(_processos_panel_base_queryset(), request.GET)
-    if request.GET.get("situacao"):
-        qs = qs.filter(situacao_sipac_id=request.GET["situacao"])
-    if request.GET.get("empenho"):
-        qs = qs.filter(orcamentos__orcamento_empenhos__empenho_id=request.GET["empenho"])
+def _processos_panel_apply_filters(qs, q, exclude=()):
+    qs = _apply_filters(qs, q, exclude=exclude)
+    if "situacao" not in exclude and (q.get("situacao") or "").isdigit():
+        qs = qs.filter(situacao_sipac_id=q["situacao"])
+    if "empenho" not in exclude and (q.get("empenho") or "").isdigit():
+        qs = qs.filter(orcamentos__orcamento_empenhos__empenho_id=q["empenho"])
     return qs.distinct()
 
 
-def _processos_panel_options():
-    return {
-        "status_list": StatusProcesso.objects.filter(ativo=True).order_by("ordem", "nome"),
-        "situacao_list": SituacaoSIPAC.objects.filter(ativa=True).order_by("nome"),
-        "predio_list": Predio.objects.filter(processos__isnull=False).distinct().order_by("nome"),
-        "empenho_list": (
-            Empenho.objects
-            .filter(orcamento_empenhos__orcamento__processo__isnull=False)
-            .distinct()
-            .order_by("nota_empenho")
-        ),
-    }
+def _processos_panel_filtered_queryset(request):
+    return _processos_panel_apply_filters(_processos_panel_base_queryset(), request.GET)
+
+
+def _processos_panel_options(request):
+    return _opcoes_filtros(_processos_panel_base_queryset(), request.GET, aplicar=_processos_panel_apply_filters)
 
 
 def _processos_panel_empenho_rows(process_ids):
@@ -763,7 +791,7 @@ def _processos_panel_context(request):
         "empenho_rows": _processos_panel_empenho_rows(process_ids),
         "oldest_active": oldest_active,
         "chart_data": chart_data,
-        **_processos_panel_options(),
+        **_processos_panel_options(request),
     }
 
 
@@ -788,31 +816,8 @@ def public_consulta_processos(request):
         .annotate(primeiro_interessado=Min("interessados__nome"))
     )
     busca = request.GET.get("busca", "").strip()
-    if busca:
-        qs = qs.filter(Q(numero_processo__icontains=busca) | Q(assunto__icontains=busca))
-
-    interessado = request.GET.get("interessado", "").strip()
-    if interessado:
-        qs = qs.filter(interessados__nome__icontains=interessado)
-
-    status = request.GET.get("status", "").strip()
-    if status.isdigit():
-        qs = qs.filter(status_id=status)
-
-    predio = request.GET.get("predio", "").strip()
-    if predio.isdigit():
-        qs = qs.filter(predio_id=predio)
-
-    unidade_origem = request.GET.get("unidade_origem", "").strip()
-    if unidade_origem:
-        qs = qs.filter(unidade_origem__icontains=unidade_origem)
-
-    az = request.GET.get("az", "").strip()
-    if az:
-        if az == "_vazio":
-            qs = qs.filter(classificacao_az="")
-        else:
-            qs = qs.filter(classificacao_az__iexact=az)
+    base_qs = qs
+    qs = _apply_filters(qs, request.GET)
 
     sort_fields = {
         "processo": ("numero_processo", "-data_abertura"),
@@ -871,28 +876,19 @@ def public_consulta_processos(request):
             if page_obj.has_next()
             else ""
         ),
-        "status_list": StatusProcesso.objects.filter(processos__isnull=False).distinct().order_by("ordem", "nome"),
-        "predio_list": Predio.objects.filter(processos__isnull=False).distinct().order_by("nome"),
-        "unidade_list": (
-            Processo.objects
-            .exclude(unidade_origem="")
-            .values_list("unidade_origem", flat=True)
-            .distinct()
-            .order_by("unidade_origem")[:80]
-        ),
-        "az_options": ["A", "B", "C", "D", "E"],
+        **_opcoes_filtros(base_qs, request.GET),
     })
 
 
 @require_http_methods(["GET"])
 def public_lista_processos(request):
     """Consulta pública de processos com filtros básicos."""
-    qs = (
+    base_qs = (
         Processo.objects
         .select_related("status", "predio")
         .order_by("-data_abertura", "numero_processo")
     )
-    qs = _apply_filters(qs, request.GET)
+    qs = _apply_filters(base_qs, request.GET)
     filtros = {
         "busca":   request.GET.get("busca", ""),
         "status":  request.GET.get("status", ""),
@@ -902,8 +898,7 @@ def public_lista_processos(request):
     return render(request, "processos/public_lista.html", {
         "processos":   qs[:300],
         "filtros":     filtros,
-        "status_list": StatusProcesso.objects.filter(ativo=True).order_by("ordem", "nome"),
-        "predio_list": Predio.objects.filter(processos__isnull=False).distinct().order_by("nome"),
+        **_opcoes_filtros(base_qs, request.GET),
         "tem_filtro":  any(filtros.values()),
     })
 

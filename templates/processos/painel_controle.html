@@ -224,10 +224,10 @@
         <label class="form-label small text-muted mb-1" for="process-panel-az">A-Z</label>
         <select id="process-panel-az" class="form-select" name="az">
           <option value="">Todos</option>
-          {% for letter in "ABCDE" %}
+          {% for letter in az_options %}
             <option value="{{ letter }}" {% if filtros.az == letter %}selected{% endif %}>{{ letter }}</option>
           {% endfor %}
-          <option value="_vazio" {% if filtros.az == "_vazio" %}selected{% endif %}>Sem A-Z</option>
+          {% if az_tem_vazio %}<option value="_vazio" {% if filtros.az == "_vazio" %}selected{% endif %}>Sem A-Z</option>{% endif %}
         </select>
       </div>
       <div class="process-panel-filter-actions">

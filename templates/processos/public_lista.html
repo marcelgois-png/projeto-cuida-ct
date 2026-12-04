@@ -215,12 +215,10 @@
           <label>Prioridade A-Z</label>
           <select name="az" class="form-select form-select-sm">
             <option value="">Todas</option>
-            <option value="A" {% if filtros.az == "A" %}selected{% endif %}>A</option>
-            <option value="B" {% if filtros.az == "B" %}selected{% endif %}>B</option>
-            <option value="C" {% if filtros.az == "C" %}selected{% endif %}>C</option>
-            <option value="D" {% if filtros.az == "D" %}selected{% endif %}>D</option>
-            <option value="E" {% if filtros.az == "E" %}selected{% endif %}>E</option>
-            <option value="_vazio" {% if filtros.az == "_vazio" %}selected{% endif %}>Sem prioridade</option>
+            {% for letra in az_options %}
+            <option value="{{ letra }}" {% if filtros.az == letra %}selected{% endif %}>{{ letra }}</option>
+            {% endfor %}
+            {% if az_tem_vazio %}<option value="_vazio" {% if filtros.az == "_vazio" %}selected{% endif %}>Sem prioridade</option>{% endif %}
           </select>
         </div>
 

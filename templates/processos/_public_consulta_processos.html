@@ -111,7 +111,7 @@
             {% for item in az_options %}
               <option value="{{ item }}" {% if request.GET.az == item %}selected{% endif %}>{{ item }}</option>
             {% endfor %}
-            <option value="_vazio" {% if request.GET.az == "_vazio" %}selected{% endif %}>Sem A-Z</option>
+            {% if az_tem_vazio %}<option value="_vazio" {% if request.GET.az == "_vazio" %}selected{% endif %}>Sem A-Z</option>{% endif %}
           </select>
         </div>
       </div>

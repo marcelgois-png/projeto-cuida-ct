@@ -213,3 +213,46 @@ class ProcessoCadastroFromEncaminhamentoTests(TestCase):
                 ),
             ).exists()
         )
+
+
+class FiltrosMutuosProcessosTests(TestCase):
+    """As opções de cada filtro de processos se ajustam aos demais filtros."""
+
+    def setUp(self):
+        from apps.core.models import StatusProcesso
+        from apps.tracker.models import Predio
+
+        self.st_andamento = StatusProcesso.objects.create(codigo="P1", nome="Em andamento", ordem=1)
+        self.st_concluido = StatusProcesso.objects.create(codigo="P2", nome="Concluído", ordem=2)
+        self.bloco_a = Predio.objects.create(nome="Bloco A")
+        self.bloco_b = Predio.objects.create(nome="Bloco B")
+        Processo.objects.create(
+            numero_processo="23074.000001/2026-01", assunto="Telhado", data_abertura=date(2026, 1, 5),
+            status=self.st_andamento, predio=self.bloco_a, classificacao_az="A", unidade_origem="DEP",
+        )
+        Processo.objects.create(
+            numero_processo="23074.000002/2026-02", assunto="Pintura", data_abertura=date(2026, 1, 6),
+            status=self.st_concluido, predio=self.bloco_b, classificacao_az="", unidade_origem="CT",
+        )
+
+    def test_consulta_publica_limita_opcoes_pelo_predio(self):
+        from django.urls import reverse
+
+        response = self.client.get(reverse("processos:public-consulta"), {"predio": str(self.bloco_a.pk)})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(list(response.context["status_list"]), [self.st_andamento])
+        self.assertEqual(response.context["unidade_list"], ["DEP"])
+        self.assertEqual(response.context["az_options"], ["A"])
+        self.assertFalse(response.context["az_tem_vazio"])
+        # o próprio campo de prédio continua mostrando todos os prédios do recorte
+        self.assertEqual(list(response.context["predio_list"]), [self.bloco_a, self.bloco_b])
+
+    def test_lista_publica_limita_predios_pelo_status(self):
+        from django.urls import reverse
+
+        response = self.client.get(reverse("processos:public-lista"), {"status": str(self.st_concluido.pk)})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(list(response.context["predio_list"]), [self.bloco_b])
+        self.assertTrue(response.context["az_tem_vazio"])

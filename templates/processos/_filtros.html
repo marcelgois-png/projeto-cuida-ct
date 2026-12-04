@@ -83,12 +83,10 @@
           <label class="form-label form-label-sm mb-1">A-Z</label>
           <select name="az" class="form-select form-select-sm">
             <option value="">Todos</option>
-            <option value="A" {% if f.az == "A" %}selected{% endif %}>A</option>
-            <option value="B" {% if f.az == "B" %}selected{% endif %}>B</option>
-            <option value="C" {% if f.az == "C" %}selected{% endif %}>C</option>
-            <option value="D" {% if f.az == "D" %}selected{% endif %}>D</option>
-            <option value="E" {% if f.az == "E" %}selected{% endif %}>E</option>
-            <option value="_vazio" {% if f.az == "_vazio" %}selected{% endif %}>— sem classificação</option>
+            {% for letra in az_options %}
+            <option value="{{ letra }}" {% if f.az == letra %}selected{% endif %}>{{ letra }}</option>
+            {% endfor %}
+            {% if az_tem_vazio %}<option value="_vazio" {% if f.az == "_vazio" %}selected{% endif %}>— sem classificação</option>{% endif %}
           </select>
         </div>
 
