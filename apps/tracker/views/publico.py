@@ -45,7 +45,7 @@ class HubModuloView(LoginRequiredMixin, TemplateView):
 def _processos_metrics() -> dict:
     """Métricas de processos para o painel público."""
     try:
-        from apps.processos.views import public_processos_metrics
+        from apps.processos.views.publico import public_processos_metrics
         return public_processos_metrics()
     except Exception:
         return {"enviados": 0, "ativos": 0, "executados": 0, "investimento": 0}
