@@ -286,12 +286,7 @@ def _apply_request_filters(
         macrostatus = params.get("macrostatus", "").strip()
         valid_macrostatuses = {item["key"] for item in control_panel_macrostatus_catalog()}
         if macrostatus in valid_macrostatuses:
-            matching_ids = [
-                pk
-                for pk, status_sipac, situacao_requisicao in queryset.values_list("pk", "status_sipac__codigo", "situacao_requisicao")
-                if resolve_control_panel_macrostatus(status_sipac or "", situacao_requisicao) == macrostatus
-            ]
-            queryset = queryset.filter(pk__in=matching_ids)
+            queryset = _filter_by_macrostatus(queryset, macrostatus)
 
     dias_min = params.get("dias_min", "").strip()
     dias_max = params.get("dias_max", "").strip()
@@ -303,6 +298,34 @@ def _apply_request_filters(
         queryset = queryset.filter(data_cadastro__gte=limit_date)
 
     return queryset
+
+
+def _macrostatus_pairs(queryset: QuerySet[Requisicao]) -> list[tuple[str | None, str | None, str]]:
+    """Resolve o macrostatus por combinação distinta (status SIPAC, situação).
+
+    O macrostatus depende só desses dois campos, e há poucas combinações
+    distintas; assim o banco devolve dezenas de linhas, não a tabela inteira.
+    """
+    pairs = (
+        queryset.order_by()
+        .values_list("status_sipac__codigo", "situacao_requisicao")
+        .distinct()
+    )
+    return [
+        (codigo, situacao, resolve_control_panel_macrostatus(codigo or "", situacao))
+        for codigo, situacao in pairs
+    ]
+
+
+def _filter_by_macrostatus(queryset: QuerySet[Requisicao], macrostatus: str) -> QuerySet[Requisicao]:
+    condition = Q(pk__in=[])
+    for codigo, situacao, resolved in _macrostatus_pairs(queryset):
+        if resolved != macrostatus:
+            continue
+        status_q = Q(status_sipac__codigo__isnull=True) if codigo is None else Q(status_sipac__codigo=codigo)
+        situacao_q = Q(situacao_requisicao__isnull=True) if situacao is None else Q(situacao_requisicao=situacao)
+        condition |= status_q & situacao_q
+    return queryset.filter(condition)
 
 
 def _distinct_filter_values(queryset: QuerySet[Requisicao], lookup: str) -> list[str]:
@@ -324,10 +347,8 @@ def _status_filter_catalog(values: list[str]) -> list[dict[str, Any]]:
 
 def _macrostatus_filter_catalog(queryset: QuerySet[Requisicao]) -> list[dict[str, str]]:
     catalog = control_panel_macrostatus_catalog()
-    available_keys = {item["key"]: False for item in catalog}
-    for status_codigo, situacao in queryset.values_list("status_sipac__codigo", "situacao_requisicao"):
-        available_keys[resolve_control_panel_macrostatus(status_codigo or "", situacao)] = True
-    return [item for item in catalog if available_keys.get(item["key"])]
+    available_keys = {resolved for _, _, resolved in _macrostatus_pairs(queryset)}
+    return [item for item in catalog if item["key"] in available_keys]
 
 
 def _year_filter_values(queryset: QuerySet[Requisicao]) -> list[int]:
@@ -903,13 +924,7 @@ def _control_panel_macrostatus_options(request: HttpRequest | None = None) -> li
         return catalog
 
     queryset = _control_panel_option_queryset(request, exclude_keys={"macrostatus"})
-    available_keys = {
-        item["key"]: False
-        for item in catalog
-    }
-    for status_codigo, situacao in queryset.values_list("status_sipac__codigo", "situacao_requisicao"):
-        available_keys[resolve_control_panel_macrostatus(status_codigo or "", situacao)] = True
-    return [item for item in catalog if available_keys.get(item["key"])]
+    return _macrostatus_filter_catalog(queryset)
 
 
 def _control_panel_filters_context(request: HttpRequest | None = None) -> dict[str, Any]:
