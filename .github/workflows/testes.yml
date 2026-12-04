@@ -1,0 +1,78 @@
+name: Testes
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  testes:
+    name: Testes (SQLite)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            constraints.txt
+      - name: Instalar dependências do sistema (mysqlclient)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends default-libmysqlclient-dev pkg-config
+      - name: Instalar dependências
+        run: pip install -r requirements-dev.txt -c constraints.txt
+      - name: Checagens do Django
+        run: python manage.py check
+      - name: Nenhuma migração faltando
+        env:
+          DJANGO_USE_SQLITE: "1"
+        run: python manage.py makemigrations --check --dry-run
+      - name: Testes
+        run: python manage.py test --settings=ct_sinfra.settings_test
+
+  migracoes-mysql:
+    name: Migrações no MySQL 8
+    runs-on: ubuntu-24.04
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: ct_sinfra
+          MYSQL_USER: ct_sinfra
+          MYSQL_PASSWORD: ct_sinfra
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h localhost"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      MYSQL_DB: ct_sinfra
+      MYSQL_USER: ct_sinfra
+      MYSQL_PASSWORD: ct_sinfra
+      MYSQL_HOST: 127.0.0.1
+      MYSQL_PORT: "3306"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            constraints.txt
+      - name: Instalar dependências do sistema (mysqlclient)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends default-libmysqlclient-dev pkg-config
+      - name: Instalar dependências
+        run: pip install -r requirements.txt -c constraints.txt
+      - name: Aplicar todas as migrações num banco vazio
+        run: python manage.py migrate --noinput
+      - name: Coletar estáticos com o mesmo storage da produção
+        env:
+          DEBUG: "False"
+          SECRET_KEY: ci-apenas
+          ALLOWED_HOSTS: localhost
+        run: python manage.py collectstatic --noinput

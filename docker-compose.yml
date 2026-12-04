@@ -6,8 +6,9 @@ services:
       MYSQL_USER: ${MYSQL_USER:-ct_sinfra}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ct_sinfra}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
-    ports:
-      - "3306:3306"
+    # Sem "ports": o MySQL só é acessível pelo container web, na rede interna
+    # do compose. Para inspecionar o banco, use:
+    #   docker compose exec db mysql -u ct_sinfra -p ct_sinfra
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
@@ -21,7 +22,7 @@ services:
       context: .
     command: sh -c "python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn ct_sinfra.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 120"
     environment:
-      SECRET_KEY: ${SECRET_KEY:-change-me}
+      SECRET_KEY: ${SECRET_KEY:?defina SECRET_KEY no .env}
       DEBUG: ${DEBUG:-False}
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-seu-dominio.com,www.seu-dominio.com}
       CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-https://seu-dominio.com,https://www.seu-dominio.com}
