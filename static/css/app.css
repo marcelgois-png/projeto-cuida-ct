@@ -2386,25 +2386,3 @@ a:hover {
   .home-action-grid  { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-metric-val   { font-size: 1.5rem; }
 }
-
-/* ═══════════════════════════════════════════════════════════════════════
-   TEMA: Módulo de Processos (laranja tijolo)
-   Ativado via class="modulo-processos" no <body>
-   ═══════════════════════════════════════════════════════════════════════ */
-
-.modulo-processos #topbar {
-  background: #7A3520;
-}
-
-.modulo-processos #btn-hamburger {
-  color: rgba(255,255,255,.85);
-}
-.modulo-processos #btn-hamburger:hover {
-  background: rgba(255,255,255,.1);
-}
-
-.modulo-processos #sidebar {
-  background: #3d1a0c;
-  border-right-color: #5c2816;
-}
-

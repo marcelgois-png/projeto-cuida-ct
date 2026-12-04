@@ -19,7 +19,7 @@
   <script src="{% static 'vendor/chartjs/chart.umd.js' %}"></script>
   {% block extra_head %}{% endblock %}
 </head>
-<body{% if request.resolver_match.app_name == 'processos' %} class="modulo-processos"{% endif %}>
+{% with rm=request.resolver_match %}<body class="{% if rm.app_name == 'processos' %}modulo-processos{% elif rm.url_name in 'user-list user-create user-update internal-gestao-listas hub-modulo meu-perfil alterar-senha' %}{% elif '/painel/' in request.path or rm.url_name in 'public-control-panel public-requisicao-detail' %}modulo-requisicoes{% endif %}">{% endwith %}
 
 <!-- ── BARRA SUPERIOR (padrão dos painéis do CT) ───────────────────── -->
 <header id="topbar" class="topo">
@@ -33,7 +33,10 @@
     <h1><a class="home" href="{% url 'public-dashboard' %}" title="Voltar ao início">Cuida CT</a></h1>
     <span>
       {% if request.resolver_match.app_name == 'processos' %}Manutenção predial · Processos
-      {% elif request.resolver_match.url_name == 'hub-modulo' or '/painel/' in request.path %}Manutenção predial · Área interna
+      {% elif request.resolver_match.url_name == 'hub-modulo' %}Manutenção predial · Escolha do módulo
+      {% elif request.resolver_match.url_name in 'user-list user-create user-update internal-gestao-listas' %}Manutenção predial · Administração
+      {% elif request.resolver_match.url_name in 'meu-perfil alterar-senha' %}Manutenção predial · Minha conta
+      {% elif '/painel/' in request.path %}Manutenção predial · Requisições
       {% else %}Manutenção predial · Painel público{% endif %}
     </span>
   </div>
@@ -93,7 +96,7 @@
   {% if request.user.is_authenticated %}
     {% if app == 'processos' %}
       {% if request.user.is_operator %}
-        <div class="rot">Gestão de processos</div>
+        <div class="rot rot-modulo">Gestão de processos</div>
         <a href="{% url 'processos:cadastro' %}" class="item" title="Cadastrar processo"{% if rn == 'cadastro' or rn == 'cadastro-novo' %} aria-current="page"{% endif %}>{% icone "novo" %}<span>Cadastrar processo</span></a>
         <a href="{% url 'processos:lista' %}" class="item" title="Lista de processos"{% if rn == 'lista' %} aria-current="page"{% endif %}>{% icone "lista" %}<span>Lista de processos</span></a>
         <a href="{% url 'processos:priorizacao-az' %}" class="item" title="Priorização A-Z"{% if rn == 'priorizacao-az' %} aria-current="page"{% endif %}>{% icone "ordenar" %}<span>Priorização A-Z</span></a>
@@ -101,7 +104,7 @@
       {% endif %}
     {% else %}
       {% if request.user.is_operator %}
-        <div class="rot">Gestão de requisições</div>
+        <div class="rot rot-modulo">Gestão de requisições</div>
         <a href="{% url 'internal-cadastro' %}" class="item" title="Cadastrar requisição"{% if rn == 'internal-cadastro' %} aria-current="page"{% endif %}>{% icone "novo" %}<span>Cadastrar requisição</span></a>
         <a href="{% url 'internal-lista' %}" class="item" title="Lista de requisições"{% if rn == 'internal-lista' or rn == 'requisicao-create' or rn == 'requisicao-update' or rn == 'internal-requisicao-detail' %} aria-current="page"{% endif %}>{% icone "lista" %}<span>Lista de requisições</span></a>
         <a href="{% url 'internal-priorizacao' %}" class="item" title="Priorização GUT"{% if rn == 'internal-priorizacao' %} aria-current="page"{% endif %}>{% icone "ordenar" %}<span>Priorização GUT</span></a>
@@ -114,7 +117,7 @@
         <a href="{% url 'internal-encaminhamentos' %}" class="item" title="Mesa da Assessoria"{% if rn == 'internal-encaminhamentos' %} aria-current="page"{% endif %}>{% icone "enviar" %}<span>Mesa da Assessoria</span>{% if sidebar_assessoria_count %}<b class="qt-al">{{ sidebar_assessoria_count }}</b>{% endif %}</a>
       {% endif %}
     {% endif %}
-    <div class="rot">Área interna</div>
+    <div class="rot">Módulos</div>
     <a href="{% url 'hub-modulo' %}" class="item" title="Trocar módulo">{% icone "voltar" %}<span>Trocar módulo</span></a>
   {% else %}
     <div class="rot">Equipe do CT</div>
