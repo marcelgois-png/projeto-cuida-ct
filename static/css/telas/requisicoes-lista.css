@@ -1,0 +1,5 @@
+/* Estilos da tela tracker/internal_lista.html */
+.requisicoes-table.hide-solicitante [data-col="solicitante"] { display: none; }
+.requisicoes-table.hide-espera [data-col="espera"] { display: none; }
+.requisicoes-table.hide-situacao [data-col="situacao"] { display: none; }
+.requisicoes-table.hide-acompanhamento [data-col="acompanhamento"] { display: none; }

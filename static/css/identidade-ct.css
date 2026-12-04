@@ -277,3 +277,9 @@ body.modulo-processos #sidebar.lateral { background: var(--cartao); border-right
 .orcamento-summary-value { color: var(--petroleo); font-size: 22px; font-weight: 600; }
 .orcamento-summary-label { color: var(--texto-3); font-size: 13px; }
 .orcamento-summary-icon { color: var(--terracota); }
+
+/* ── Utilitários (substituem estilos inline nos templates) ─────────────── */
+.modal[data-modal-htmx] { background: rgba(0, 0, 0, .45); }  /* modais abertos via htmx, sem o backdrop do Bootstrap */
+.cor-vinho, .page-icon.cor-vinho { color: var(--vinho); }
+.badge.badge-vinho { background: var(--vinho); color: #fff; }
+.badge.badge-vinho-suave { background: #f5d5cb; color: var(--vinho); font-size: .68rem; font-weight: 700; }
