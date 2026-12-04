@@ -26,7 +26,7 @@ Sistema web institucional para acompanhamento das requisições de manutenção 
 2. Instale as dependências:
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-dev.txt -c constraints.txt
 ```
 
 3. Rode as migrações:
@@ -53,7 +53,7 @@ python manage.py runserver
 docker compose up --build
 ```
 
-O `docker-compose.yml` executa `migrate`, `collectstatic` e inicia o Gunicorn. Para producao, revise as variaveis em `.env.example`, use `DEBUG=False`, uma `SECRET_KEY` forte e configure HTTPS no proxy reverso.
+O banco não publica a porta 3306 (acesso via `docker compose exec db mysql -u ct_sinfra -p ct_sinfra`) e a `SECRET_KEY` é obrigatória no `.env`. O `docker-compose.yml` executa `migrate`, `collectstatic` e inicia o Gunicorn. Para producao, revise as variaveis em `.env.example`, use `DEBUG=False`, uma `SECRET_KEY` forte e configure HTTPS no proxy reverso.
 
 Veja tambem: `docs/PRODUCAO.md`.
 
@@ -86,5 +86,14 @@ python manage.py importar_requisicoes "CAMINHO_DO_ARQUIVO.xlsm"
 ## Testes
 
 ```bash
-python manage.py test apps.tracker apps.processos --settings=ct_sinfra.settings_test
+python manage.py test --settings=ct_sinfra.settings_test
 ```
+
+Os testes usam SQLite em memória (sem migrações). A cada push e pull request, o GitHub Actions (`.github/workflows/testes.yml`) roda `check`, confere migrações pendentes, executa os testes e aplica todas as migrações num MySQL 8 de verdade, além de um `collectstatic` com manifest (como em produção).
+
+## Dependências
+
+- `requirements.txt` lista as dependências diretas com versão exata. Não use faixas (`>=`): foi uma atualização automática do django-htmx que removeu o `htmx.min.js` e quebrou os filtros em produção.
+- `constraints.txt` trava todas as dependências, inclusive as indiretas. Para atualizar uma versão, altere o `requirements.txt`, rode `pip install -r requirements-dev.txt && pip freeze > constraints.txt` num ambiente limpo (mantendo o cabeçalho) e deixe o CI validar.
+- Bibliotecas de front-end (htmx, Bootstrap, Chart.js) ficam em `static/vendor/`, sem CDN.
+
