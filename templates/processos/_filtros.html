@@ -6,22 +6,9 @@
 {% with f=filtros %}
 {% with ativos=f.busca|default:""  %}
 <div class="lista-panel mb-0" id="card-filtros">
-  <div class="lista-panel-header"
-       style="cursor:pointer;"
-       data-bs-toggle="collapse" data-bs-target="#filtros-body">
-    <h3 class="section-title mb-0">
-      <i class="bi bi-funnel me-1"></i>Filtros
-      {% if f.busca or f.status or f.predio or f.tipo_ambiente or f.unidade_origem or f.interessado or f.az %}
-        <span class="badge ms-1" style="background:#fde8cc;color:#8a4a00;font-size:.68rem;">ativos</span>
-      {% endif %}
-    </h3>
-    <i class="bi bi-chevron-down filtros-chevron"></i>
-  </div>
-
-  <div class="collapse{% if f.busca or f.status or f.predio or f.tipo_ambiente or f.unidade_origem or f.interessado or f.az %} show{% endif %}"
-       id="filtros-body">
+  <div id="filtros-body">
     <div style="padding:.65rem .9rem;">
-      <form method="get" class="row g-2 align-items-end">
+      <form method="get" class="row g-2 align-items-end" data-filtros>
 
         {# ── Linha 1 ── #}
         <div class="col-12 col-md-4">
