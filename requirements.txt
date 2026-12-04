@@ -1,10 +1,13 @@
-Django>=5.0,<5.3
-django-htmx>=1.20,<2.0  # usado só pelo middleware; o htmx.js fica em static/vendor/htmx
-openpyxl>=3.1,<4.0
-mysqlclient>=2.2,<3.0
-Pillow>=10.0,<12.0
-python-dotenv>=1.0,<2.0
-gunicorn>=23.0,<24.0
-whitenoise>=6.8,<7.0
-PyPDF2>=3.0,<4.0
-groq>=0.11,<1.0
+# Versões travadas. Para atualizar, troque o número aqui, rode os testes e
+# regenere o constraints.txt (veja o README). Nunca deixe faixa aberta: foi uma
+# versão nova instalada sozinha no build que derrubou os filtros em dez/2026.
+Django==5.2.20
+django-htmx==1.29.0  # só o middleware; o htmx.js fica em static/vendor/htmx
+openpyxl==3.1.5
+mysqlclient==2.3.2
+Pillow==11.3.0
+python-dotenv==1.2.4
+gunicorn==23.0.0
+whitenoise==6.12.0
+PyPDF2==3.0.1
+groq==0.37.1
