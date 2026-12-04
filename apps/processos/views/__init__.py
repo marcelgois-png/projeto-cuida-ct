@@ -35,7 +35,6 @@ from .orcamento import (
     orcamento_ajuste_delete,
     orcamento_delete,
     orcamento_edit,
-    orcamento_ia_extrair,
     orcamento_item_add,
     orcamento_item_delete,
     orcamento_item_edit,

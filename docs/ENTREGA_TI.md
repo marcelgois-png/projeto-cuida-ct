@@ -47,7 +47,6 @@ MYSQL_PASSWORD=definir-senha-segura
 MYSQL_ROOT_PASSWORD=definir-senha-root-segura
 MYSQL_HOST=db
 MYSQL_PORT=3306
-GROQ_API_KEY=
 ```
 
 Observacoes:
@@ -56,7 +55,6 @@ Observacoes:
 - `DEBUG` deve permanecer `False`.
 - `ALLOWED_HOSTS` deve conter o dominio real.
 - `CSRF_TRUSTED_ORIGINS` deve conter a URL HTTPS real.
-- `GROQ_API_KEY` so precisa ser preenchida se a funcionalidade de extracao de orcamento por IA for usada.
 
 ## Comandos esperados
 

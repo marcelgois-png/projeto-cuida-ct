@@ -24,7 +24,6 @@ def env_list(name: str, default: str = "") -> list[str]:
 
 DEBUG = env_bool("DEBUG", default=True)
 
-GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
 
 secret_key = os.getenv("SECRET_KEY", "").strip()
 if secret_key:

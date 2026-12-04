@@ -25,10 +25,8 @@ MYSQL_PASSWORD=troque-esta-senha
 MYSQL_ROOT_PASSWORD=troque-esta-senha-root
 MYSQL_HOST=db
 MYSQL_PORT=3306
-GROQ_API_KEY=
 ```
 
-Preencha `GROQ_API_KEY` somente se a extracao de orcamento por IA estiver ativa.
 
 ## Primeiro deploy
 
