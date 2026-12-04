@@ -11,6 +11,8 @@
   --texto: #1c2431; --texto-2: #3a4452; --texto-3: #5b6573; --borda: #dde3ea; --linha: #e3e7ec; --grade: #E4E7EA;
   --pastel-az: #EEF2F5; --pastel-tc: #FBF1EC; --pastel-vi: #F7ECEE; --fundo: #F5F7F9; --cartao: #ffffff; --petroleo-escuro: #1f3240;
   --verde: #2E7D4F; --cinza-escuro: #5E6B75;
+  /* Tom do módulo: terracota por padrão (páginas gerais), azul em Requisições, terracota em Processos */
+  --acento: var(--terracota); --acento-suave: var(--pastel-tc); --acento-texto: #9a3a24; --acento-rgb: 198, 84, 60;
   --topo: 64px; --lateral: 264px; --lateral-min: 68px; --raio: 12px;
   --fonte: "Source Sans 3", "Segoe UI", Arial, sans-serif;
 
@@ -49,8 +51,8 @@ p, span, a, label, th, td, small, strong, div { font-family: var(--fonte); }
 h1, h2 { font-weight: 600; } h3, h4 { font-weight: 500; }
 b, strong { font-weight: 600; }
 a { color: var(--petroleo); }
-a:hover { color: var(--terracota); }
-:focus-visible { outline: 2.5px solid var(--terracota); outline-offset: 2px; border-radius: 6px; }
+a:hover { color: var(--acento); }
+:focus-visible { outline: 2.5px solid var(--acento); outline-offset: 2px; border-radius: 6px; }
 .ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
 .ic-sm { width: 14px; height: 14px; }
 .text-primary { color: var(--petroleo) !important; }
@@ -103,7 +105,7 @@ body.sem-lateral .hamb { display: none; }
 .lateral .item { position: relative; text-decoration: none; display: flex; align-items: center; gap: 14px; padding: 8px 12px; flex: 0 0 auto; border-radius: 10px; color: var(--texto-2); font-weight: 500; font-size: 14px; white-space: nowrap; }
 .lateral .item span { transition: opacity .2s; }
 .lateral .item:hover { background: var(--pastel-az); color: var(--petroleo); }
-.lateral .item[aria-current="page"] { background: var(--pastel-tc); color: var(--terracota); }
+.lateral .item[aria-current="page"] { background: var(--acento-suave); color: var(--acento-texto); box-shadow: inset 3px 0 0 var(--acento); }
 .lateral .qt-al { margin-left: auto; background: var(--vinho); color: #fff; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 18px; padding: 0 7px; }
 .lateral .rodape-lat { margin-top: auto; font-size: 11px; color: var(--texto-3); padding: 10px 12px 4px; white-space: normal; line-height: 1.35; transition: opacity .2s; }
 #main-wrapper { margin-top: var(--topo); margin-left: var(--lateral); min-height: calc(100vh - var(--topo)); transition: margin-left .2s ease; }
@@ -143,12 +145,12 @@ body.sem-lateral #main-wrapper, #main-wrapper.mw-no-sb { margin-left: 0; }
 }
 
 /* ── Títulos de página ───────────────────────────────────────────────── */
-.page-icon { color: var(--terracota); font-size: 22px; margin-top: 2px; }
+.page-icon { color: var(--acento); font-size: 22px; margin-top: 2px; }
 .page-kicker, .public-panel-kicker { font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--texto-3); }
 .page-title { font-size: 22px; font-weight: 600; color: var(--petroleo); line-height: 1.2; }
 .page-subtitle { font-size: 14px; color: var(--texto-2); margin-top: 4px; }
 .section-title { color: var(--petroleo); font-weight: 600; }
-.section-title i, .card-header i { color: var(--terracota); }
+.section-title i, .card-header i { color: var(--acento); }
 .section-subtitle { color: var(--texto-3); font-size: 13px; }
 .control-panel-section-head h2, .control-panel-section-head h3 { color: var(--petroleo); font-size: 18px; font-weight: 500; }
 .hero-banner { background: var(--petroleo); box-shadow: none; border-radius: var(--raio); }
@@ -210,11 +212,11 @@ body.sem-lateral #main-wrapper, #main-wrapper.mw-no-sb { margin-left: 0; }
 
 /* ── Campos ──────────────────────────────────────────────────────────── */
 .form-control, .form-select { border: 1px solid var(--borda); border-radius: 8px; font-size: 14px; color: var(--texto); min-height: 38px; }
-.form-control:focus, .form-select:focus { border-color: var(--terracota); box-shadow: 0 0 0 3px rgba(198,84,60,.15); }
+.form-control:focus, .form-select:focus { border-color: var(--acento); box-shadow: 0 0 0 3px rgba(var(--acento-rgb), .15); }
 .form-label, .uniform-filter-field .form-label, .control-panel-filter-field .form-label {
   font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--texto-3); margin-bottom: 4px;
 }
-.form-check-input:checked { background-color: var(--terracota); border-color: var(--terracota); }
+.form-check-input:checked { background-color: var(--acento); border-color: var(--acento); }
 
 /* ── Barra de filtros com etiquetas (static/js/filtros-ct.js) ────────── */
 .fl-linha { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 2px 0 10px; }
@@ -222,10 +224,10 @@ body.sem-lateral #main-wrapper, #main-wrapper.mw-no-sb { margin-left: 0; }
 .fl-bt .ic { width: 16px; height: 16px; }
 .fl-bt .chev { transition: transform .2s; }
 .fl-bt[aria-expanded="true"] .chev { transform: rotate(180deg); }
-.fl-bt .qt { background: var(--terracota); color: #fff; border-radius: 999px; font-size: 11px; padding: 0 7px; line-height: 18px; }
+.fl-bt .qt { background: var(--acento); color: #fff; border-radius: 999px; font-size: 11px; padding: 0 7px; line-height: 18px; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; }
-.chip { display: inline-flex; align-items: center; gap: 6px; background: var(--pastel-tc); color: #9a3a24; border: 0; border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 13px; cursor: pointer; }
-.chip small { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--terracota); }
+.chip { display: inline-flex; align-items: center; gap: 6px; background: var(--acento-suave); color: var(--acento-texto); border: 0; border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 13px; cursor: pointer; }
+.chip small { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--acento); }
 .chip .x { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: rgba(198,84,60,.14); }
 .chip .x .ic { width: 12px; height: 12px; }
 .chip:hover .x { background: rgba(198,84,60,.28); }
@@ -247,7 +249,7 @@ body.sem-lateral #main-wrapper, #main-wrapper.mw-no-sb { margin-left: 0; }
 .table > :not(caption) > * > * { border-bottom-color: var(--linha); }
 .table-hover > tbody > tr:hover > * { --bs-table-accent-bg: var(--pastel-az); background: var(--pastel-az); }
 .table-sort-link { color: var(--texto-3); }
-.table-sort-link.active, .table-sort-link:hover { color: var(--terracota); }
+.table-sort-link.active, .table-sort-link:hover { color: var(--acento); }
 .table-main-value-code, .table-main-value { color: var(--petroleo); font-weight: 600; }
 .page-link { color: var(--petroleo); border-color: var(--borda); }
 .page-item.active .page-link { background: var(--petroleo); border-color: var(--petroleo); }
@@ -259,8 +261,14 @@ body.sem-lateral #main-wrapper, #main-wrapper.mw-no-sb { margin-left: 0; }
 .badge-success-soft { background: #E1EFE5; color: #1E6B37; }
 .badge-neutral { background: #EDEFF1; color: var(--texto-2); }
 
-/* ── Módulo de Processos: mesmo petróleo na barra; vinho como acento ─── */
-body.modulo-processos .lateral .item[aria-current="page"] { background: var(--pastel-vi); color: var(--vinho); }
+/* ── Tom de cada módulo ───────────────────────────────────────────────
+   A barra segue petróleo em todo o sistema; o tom secundário (ícones,
+   item ativo do menu, etiquetas de filtro, foco, filete sob a barra)
+   indica o módulo: azul em Requisições, terracota em Processos. */
+body.modulo-requisicoes { --acento: #2E6F9E; --acento-suave: #E6EFF7; --acento-texto: #1F4E70; --acento-rgb: 46, 111, 158; }
+body.modulo-processos { --acento: var(--terracota); --acento-suave: var(--pastel-tc); --acento-texto: #9a3a24; --acento-rgb: 198, 84, 60; }
+body.modulo-requisicoes #topbar.topo, body.modulo-processos #topbar.topo { box-shadow: inset 0 -4px 0 var(--acento); }
+body.modulo-requisicoes .lateral .rot-modulo, body.modulo-processos .lateral .rot-modulo { color: var(--acento-texto); }
 body.modulo-processos #topbar.topo { background: var(--petroleo); }
 body.modulo-processos #sidebar.lateral { background: var(--cartao); border-right-color: var(--borda); }
 #home-consulta-area { scroll-margin-top: calc(var(--topo) + 16px); }
@@ -271,15 +279,15 @@ body.modulo-processos #sidebar.lateral { background: var(--cartao); border-right
 /* Resumo do orçamento: cartão branco com faixa de cor à esquerda */
 .orcamento-summary-card { background: var(--cartao) !important; border: 1px solid var(--borda) !important; border-left: 4px solid var(--petroleo) !important; border-radius: 10px; box-shadow: none !important; }
 .orcamento-summary-card-success { border-left-color: var(--verde) !important; }
-.orcamento-summary-card-info { border-left-color: var(--terracota) !important; }
+.orcamento-summary-card-info { border-left-color: var(--acento) !important; }
 .orcamento-summary-card-danger { border-left-color: var(--vinho) !important; }
 .orcamento-summary-card-secondary { border-left-color: var(--cinza-escuro) !important; }
 .orcamento-summary-value { color: var(--petroleo); font-size: 22px; font-weight: 600; }
 .orcamento-summary-label { color: var(--texto-3); font-size: 13px; }
-.orcamento-summary-icon { color: var(--terracota); }
+.orcamento-summary-icon { color: var(--acento); }
 
 /* ── Utilitários (substituem estilos inline nos templates) ─────────────── */
 .modal[data-modal-htmx] { background: rgba(0, 0, 0, .45); }  /* modais abertos via htmx, sem o backdrop do Bootstrap */
-.cor-vinho, .page-icon.cor-vinho { color: var(--vinho); }
-.badge.badge-vinho { background: var(--vinho); color: #fff; }
-.badge.badge-vinho-suave { background: #f5d5cb; color: var(--vinho); font-size: .68rem; font-weight: 700; }
+.cor-vinho, .page-icon.cor-vinho { color: var(--acento); }  /* nome antigo: segue o tom do módulo */
+.badge.badge-vinho { background: var(--acento); color: #fff; }
+.badge.badge-vinho-suave { background: var(--acento-suave); color: var(--acento-texto); font-size: .68rem; font-weight: 700; }

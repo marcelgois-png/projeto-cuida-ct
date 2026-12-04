@@ -57,7 +57,7 @@
 }
 
 .process-kpi-waiting {
-  background: linear-gradient(135deg, #7A2632, #b04d5a);
+  background: linear-gradient(135deg, var(--acento-texto), var(--acento));
 }
 
 .process-kpi-budgeted {

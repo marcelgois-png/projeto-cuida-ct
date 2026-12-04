@@ -26,11 +26,11 @@
 
 /* ── Tema Processos (laranja) ──────────────────────────────────────── */
 .listas-tema-titulo.proc {
-  color: #b84e37; border-bottom-color: #f5d5cb;
+  color: var(--acento-texto); border-bottom-color: var(--acento-suave);
 }
 .listas-tema--proc .lista-panel-header {
-  background: #fff8f6;
-  border-bottom-color: #f5d5cb;
+  background: color-mix(in srgb, var(--acento-suave) 45%, #fff);
+  border-bottom-color: var(--acento-suave);
 }
 
 /* ── Altura e scroll da tabela ─────────────────────────────────────── */
@@ -41,7 +41,7 @@ body.filtros-visiveis .proc-table-wrap { max-height: calc(100vh - 340px); }
 .proc-table-wrap table { font-size: .79rem; }
 
 /* Linha dupla nas células Nº Processo e Assunto */
-.proc-num-link   { color: #7A2632; font-weight: 600; line-height: 1.2; font-size: .74rem; white-space: nowrap; }
+.proc-num-link   { color: var(--acento-texto); font-weight: 600; line-height: 1.2; font-size: .74rem; white-space: nowrap; }
 .proc-sub-text   { font-size: .67rem; color: #8a96a6; line-height: 1.2; margin-top: 2px; display: block; }
 .proc-assunto-main { font-size: .73rem; line-height: 1.2; }
 
@@ -60,7 +60,7 @@ body.filtros-visiveis .proc-table-wrap { max-height: calc(100vh - 340px); }
   margin-left: 3px; vertical-align: middle;
 }
 .proc-sort-th.sort-asc  .sort-icon,
-.proc-sort-th.sort-desc .sort-icon { opacity: 1; color: #C6543C; }
+.proc-sort-th.sort-desc .sort-icon { opacity: 1; color: var(--acento); }
 
 /* ── Botões de ação por linha ──────────────────────────────────────── */
 .proc-action-btn {
@@ -75,7 +75,7 @@ body.filtros-visiveis .proc-table-wrap { max-height: calc(100vh - 340px); }
 .proc-action-btn.btn-del        { border-color: #f0c4c4; color: #c0392b; }
 .proc-action-btn.btn-del:hover  { border-color: #e74c3c; background: #fdf0ee; color: #c0392b; }
 .proc-action-btn.btn-sipac      { color: #6c7f98; }
-.proc-action-btn.btn-sipac:hover { border-color: #C6543C; color: #C6543C; background: #fff8f6; }
+.proc-action-btn.btn-sipac:hover { border-color: var(--acento); color: var(--acento); background: color-mix(in srgb, var(--acento-suave) 45%, #fff); }
 .proc-action-btn.btn-sipac.disabled { opacity: .35; pointer-events: none; }
 
 /* ── Botão apagar lote ─────────────────────────────────────────────── */
@@ -83,4 +83,4 @@ body.filtros-visiveis .proc-table-wrap { max-height: calc(100vh - 340px); }
 #btn-apagar-lote.ativo { display: inline-flex !important; }
 
 /* ── Chevron filtros ───────────────────────────────────────────────── */
-.filtros-chevron { transition: transform .2s; font-size: .85rem; color: #b84e37; }
+.filtros-chevron { transition: transform .2s; font-size: .85rem; color: var(--acento-texto); }

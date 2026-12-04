@@ -8,7 +8,7 @@
   display: flex; align-items: center; gap: .5rem;
 }
 .listas-tema-titulo.proc {
-  color: #b84e37; border-bottom-color: #f5d5cb;
+  color: var(--acento-texto); border-bottom-color: var(--acento-suave);
 }
 .lista-panel {
   background: #fff;
@@ -20,13 +20,13 @@
   display: flex; justify-content: space-between; align-items: center;
   gap: .5rem; flex-wrap: wrap;
   padding: .55rem .9rem;
-  background: #fff8f6;
-  border-bottom: 1px solid #f5d5cb;
+  background: color-mix(in srgb, var(--acento-suave) 45%, #fff);
+  border-bottom: 1px solid var(--acento-suave);
 }
 .lista-panel-header .section-title { color: #283E4C; font-size: .82rem; }
 .proc-table-wrap { max-height: calc(100vh - 155px); overflow-y: auto; }
 body.filtros-visiveis .proc-table-wrap { max-height: calc(100vh - 340px); }
-.filtros-chevron { transition: transform .2s; font-size: .85rem; color: #b84e37; }
+.filtros-chevron { transition: transform .2s; font-size: .85rem; color: var(--acento-texto); }
 .proc-table-wrap table { font-size: .79rem; }
 .proc-table-wrap thead th {
   position: sticky; top: 0; z-index: 2;
@@ -40,8 +40,8 @@ body.filtros-visiveis .proc-table-wrap { max-height: calc(100vh - 340px); }
   margin-left: 3px; vertical-align: middle;
 }
 .proc-sort-th.sort-asc .sort-icon,
-.proc-sort-th.sort-desc .sort-icon { opacity: 1; color: #C6543C; }
-.proc-num-link { color: #7A2632; font-weight: 600; line-height: 1.2; font-size: .74rem; white-space: nowrap; }
+.proc-sort-th.sort-desc .sort-icon { opacity: 1; color: var(--acento); }
+.proc-num-link { color: var(--acento-texto); font-weight: 600; line-height: 1.2; font-size: .74rem; white-space: nowrap; }
 .proc-sub-text { font-size: .67rem; color: #8a96a6; line-height: 1.2; margin-top: 2px; display: block; }
 .proc-assunto-main { font-size: .73rem; line-height: 1.2; }
 .az-select {
@@ -52,6 +52,6 @@ body.filtros-visiveis .proc-table-wrap { max-height: calc(100vh - 340px); }
   padding-bottom: .1rem;
   font-size: .78rem;
   font-weight: 700;
-  color: #7A2632;
+  color: var(--acento-texto);
 }
 .az-select.htmx-request { opacity: .6; }
