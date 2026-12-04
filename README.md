@@ -18,7 +18,7 @@ Sistema web do Centro de Tecnologia da UFPB para acompanhar as requisições de 
 - Histórico de mudanças de status
 - Regras de prioridade e cálculo GUT no backend
 - Importador administrativo com suporte ao modelo atual da planilha
-- Módulo Processos: cadastro, orçamentos (com extração de PDF por IA), empenhos, priorização A-Z e painel
+- Módulo Processos: cadastro, orçamentos, empenhos, priorização A-Z e painel
 - Consulta pública de requisições e processos na página inicial, para cada solicitante acompanhar seu pedido
 - APIs públicas e internas
 

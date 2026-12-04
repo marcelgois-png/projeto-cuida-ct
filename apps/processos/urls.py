@@ -22,7 +22,6 @@ urlpatterns = [
     path('<int:processo_pk>/orcamento/<int:orcamento_pk>/edit/', views.orcamento_edit, name='orcamento-edit'),
     path('<int:processo_pk>/orcamento/add/', views.orcamento_add, name='orcamento-add'),
     path('<int:processo_pk>/orcamento/<int:orcamento_pk>/delete/', views.orcamento_delete, name='orcamento-delete'),
-    path('<int:processo_pk>/orcamento/ia-extrair/', views.orcamento_ia_extrair, name='orcamento-ia-extrair'),
     path('orcamento/<int:orcamento_pk>/itens/', views.orcamento_itens, name='orcamento-itens'),
     path('orcamento/<int:orcamento_pk>/item/add/', views.orcamento_item_add, name='orcamento-item-add'),
     path('orcamento/<int:orcamento_pk>/item/<int:item_pk>/edit/', views.orcamento_item_edit, name='orcamento-item-edit'),

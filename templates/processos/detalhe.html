@@ -178,7 +178,6 @@
     </div>
 
     {# Modais de orçamento #}
-    <div id="orcamento-ia-modal-container"></div>
     <div id="orcamento-modal-container"></div>
 
     {# Orçamentos #}
@@ -194,13 +193,6 @@
           <span class="fw-semibold text-muted small">
             Total: R$ {{ processo.valor_total_orcado|floatformat:2 }}
           </span>
-          <button class="btn btn-sm btn-outline-secondary d-none"
-                  hx-get="{% url 'processos:orcamento-ia-extrair' processo.pk %}"
-                  hx-target="#orcamento-ia-modal-container"
-                  hx-swap="innerHTML"
-                  title="Importar orçamento a partir de um PDF com ajuda da IA">
-            <i class="bi bi-robot me-1"></i>Importar via IA
-          </button>
           <button class="btn btn-sm btn-primary d-none"
                   hx-get="{% url 'processos:orcamento-add' processo.pk %}"
                   hx-target="#orcamento-modal-container"
@@ -351,11 +343,6 @@
 {% block extra_scripts %}
 {{ block.super }}
 <script>
-  function fecharOrcamentoIA() {
-    const el = document.getElementById('orcamento-ia-modal-container');
-    if (el) el.innerHTML = '';
-  }
-
   function fecharOrcamentoModal() {
     const el = document.getElementById('orcamento-modal-container');
     if (el) el.innerHTML = '';
