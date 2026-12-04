@@ -196,18 +196,33 @@
     var btnAtivo = document.querySelector('[data-modulo="' + modulo + '"]');
     if (btnAtivo) btnAtivo.classList.add('home-consulta-btn-active');
 
-    if (modulo === 'requisicoes') {
-      htmx.ajax('GET', '{% url "home-consulta-req" %}', {
-        target: '#home-consulta-area',
-        swap: 'innerHTML'
-      });
-    } else {
-      htmx.ajax('GET', '{% url "processos:public-consulta" %}', {
-        target: '#home-consulta-area',
-        swap: 'innerHTML'
-      });
-    }
+    var url = modulo === 'requisicoes' ? '{% url "home-consulta-req" %}' : '{% url "processos:public-consulta" %}';
+    htmx.ajax('GET', url, { target: '#home-consulta-area', swap: 'innerHTML' }).then(function () {
+      area.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    marcarMenu(modulo);
   };
+
+  /* Menu lateral: "Consultar requisições/processos" abre a consulta aqui mesmo. */
+  function marcarMenu(modulo) {
+    document.querySelectorAll('.lateral .item').forEach(function (el) {
+      var alvo = el.getAttribute('data-consulta');
+      if (alvo === modulo) el.setAttribute('aria-current', 'page');
+      else if (alvo || el.getAttribute('href') === '{% url "public-dashboard" %}') el.removeAttribute('aria-current');
+    });
+  }
+  document.querySelectorAll('.lateral .item[data-consulta]').forEach(function (el) {
+    el.addEventListener('click', function (evt) {
+      evt.preventDefault();
+      var modulo = el.getAttribute('data-consulta');
+      if (_moduloAtual !== modulo) window.homeCuidaToggle(modulo);
+      else document.getElementById('home-consulta-area').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+  var inicial = new URLSearchParams(location.search).get('consulta');
+  if (inicial === 'requisicoes' || inicial === 'processos') {
+    document.addEventListener('DOMContentLoaded', function () { window.homeCuidaToggle(inicial); });
+  }
 }());
 </script>
 {% endblock %}
