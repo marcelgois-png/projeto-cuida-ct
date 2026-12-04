@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Alterar senha | Cuida CT{% endblock %}
+
+{% block content %}
+<div class="page-toolbar">
+  <div class="page-title-wrap">
+    <i class="bi bi-key page-icon"></i>
+    <div>
+      <span class="page-kicker">Minha conta</span>
+      <h1 class="page-title">Alterar senha</h1>
+      <div class="page-subtitle">Informe a senha atual e a nova senha duas vezes.</div>
+    </div>
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'meu-perfil' %}">Voltar</a>
+</div>
+
+<div class="card mb-4" style="max-width: 560px;">
+  <div class="card-body">
+    <form method="post" class="requisicao-form">
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}<div class="alert alert-danger py-2">{{ error }}</div>{% endfor %}
+      {% for field in form %}
+        <div class="mb-3">
+          <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+          {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+      <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1"></i>Alterar senha</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

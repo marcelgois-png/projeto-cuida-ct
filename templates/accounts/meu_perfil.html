@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Meu perfil | Cuida CT{% endblock %}
+
+{% block content %}
+<div class="page-toolbar">
+  <div class="page-title-wrap">
+    <i class="bi bi-person-circle page-icon"></i>
+    <div>
+      <span class="page-kicker">Minha conta</span>
+      <h1 class="page-title">Meu perfil</h1>
+      <div class="page-subtitle">Login {{ request.user.username }}{% if request.user.matricula %} · Mat. {{ request.user.matricula }}{% endif %} · {{ request.user.get_role_display }}</div>
+    </div>
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'alterar-senha' %}"><i class="bi bi-key me-1"></i>Alterar senha</a>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <form method="post" enctype="multipart/form-data" class="requisicao-form">
+      {% csrf_token %}
+      <div class="row g-3">
+        {% for field in form %}
+          <div class="{% if field.name == 'foto' %}col-12{% else %}col-md-4{% endif %}">
+            <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+            {{ field }}
+            {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+      <p class="form-text mt-3 mb-0">Login, matrícula e perfil de acesso são alterados pelo administrador do sistema.</p>
+      <div class="d-flex gap-2 pt-3">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1"></i>Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
