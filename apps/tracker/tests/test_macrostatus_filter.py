@@ -4,7 +4,7 @@ from django.test import TestCase
 
 from apps.tracker.models import Requisicao, StatusRequisicao
 from apps.tracker.services import control_panel_macrostatus_catalog, resolve_control_panel_macrostatus
-from apps.tracker.views import _filter_by_macrostatus, _macrostatus_filter_catalog
+from apps.tracker.views.base import _filter_by_macrostatus, _macrostatus_filter_catalog
 
 
 class MacrostatusFilterTests(TestCase):
