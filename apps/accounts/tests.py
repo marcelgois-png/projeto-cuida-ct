@@ -142,3 +142,41 @@ class UserViewsTests(TestCase):
         self.client.force_login(self.operator)
         r = self.client.post(reverse("user-toggle-active", args=[self.admin.pk]))
         self.assertEqual(r.status_code, 404)
+
+
+class MinhaContaTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="conta_teste", password="SenhaAntiga#2026", role="operator",
+            nome_completo="Conta Teste", telefone="8399", email="conta@exemplo.org",
+        )
+        self.client.login(username="conta_teste", password="SenhaAntiga#2026")
+
+    def test_menu_tem_links_de_perfil_e_senha(self):
+        response = self.client.get(reverse("meu-perfil"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, reverse("alterar-senha"))
+
+    def test_atualiza_proprio_perfil_sem_mudar_acesso(self):
+        response = self.client.post(reverse("meu-perfil"), {
+            "nome_completo": "Nome Novo", "email": "novo@exemplo.org", "telefone": "8300", "role": "admin",
+        })
+        self.assertRedirects(response, reverse("meu-perfil"))
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.nome_completo, "Nome Novo")
+        self.assertEqual(self.user.role, "operator")
+
+    def test_altera_senha_e_continua_logado(self):
+        response = self.client.post(reverse("alterar-senha"), {
+            "old_password": "SenhaAntiga#2026",
+            "new_password1": "NovaSenha#2026xyz",
+            "new_password2": "NovaSenha#2026xyz",
+        })
+        self.assertRedirects(response, reverse("meu-perfil"))
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("NovaSenha#2026xyz"))
+        self.assertEqual(self.client.get(reverse("meu-perfil")).status_code, 200)
+
+    def test_exige_login(self):
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse("alterar-senha")).status_code, 302)

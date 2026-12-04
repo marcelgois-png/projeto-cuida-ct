@@ -8,7 +8,9 @@ from django.views.decorators.http import require_http_methods
 from django.views.generic import ListView, CreateView, UpdateView
 
 from .models import User
-from .forms import UserForm
+from django.contrib.auth.views import PasswordChangeView
+
+from .forms import PerfilForm, SenhaForm, UserForm
 
 class AdminRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
     def test_func(self):
@@ -75,3 +77,26 @@ def delete_user(request, pk: int) -> HttpResponse:
     user.delete()
     messages.success(request, "Usuário excluído com sucesso.")
     return redirect("user-list")
+
+
+class MeuPerfilView(LoginRequiredMixin, UpdateView):
+    form_class = PerfilForm
+    template_name = "accounts/meu_perfil.html"
+    success_url = reverse_lazy("meu-perfil")
+
+    def get_object(self, queryset=None):
+        return self.request.user
+
+    def form_valid(self, form):
+        messages.success(self.request, "Seus dados foram atualizados.")
+        return super().form_valid(form)
+
+
+class AlterarSenhaView(LoginRequiredMixin, PasswordChangeView):
+    form_class = SenhaForm
+    template_name = "accounts/alterar_senha.html"
+    success_url = reverse_lazy("meu-perfil")
+
+    def form_valid(self, form):
+        messages.success(self.request, "Senha alterada com sucesso.")
+        return super().form_valid(form)

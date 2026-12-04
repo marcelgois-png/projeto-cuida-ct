@@ -1,0 +1,11 @@
+/* Estilos da tela tracker/internal_visitas.html */
+@media print {
+  #sidebar, #topbar, #btn-hamburger, .page-toolbar,
+  .btn, .no-print { display: none !important; }
+  #main-wrapper { margin-left: 0 !important; margin-top: 0 !important; }
+  .visita-card { display: none !important; }
+  .visita-card.printing { display: block !important; page-break-after: always; box-shadow: none !important; border: 1px solid #ccc !important; }
+  .visita-group-header { display: none !important; }
+  .visita-card.printing .visita-print-date { display: block !important; }
+}
+.visita-print-date { display: none; font-weight: bold; margin-bottom: 0.5rem; font-size: 0.85rem; color: #555; }

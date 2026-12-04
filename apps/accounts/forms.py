@@ -1,5 +1,40 @@
 from django import forms
+from django.contrib.auth.forms import PasswordChangeForm
+
 from .models import User
+
+def _estilizar(form):
+    for field in form.fields.values():
+        if type(field.widget) in (forms.CheckboxInput, forms.RadioSelect):
+            continue
+        field.widget.attrs["class"] = "form-select" if isinstance(field.widget, forms.Select) else "form-control"
+
+
+class PerfilForm(forms.ModelForm):
+    """Dados que o próprio usuário pode alterar. Login, matrícula e perfil de acesso ficam com o administrador."""
+
+    class Meta:
+        model = User
+        fields = ["nome_completo", "email", "telefone", "foto"]
+        labels = {
+            "nome_completo": "Nome completo",
+            "email": "E-mail",
+            "telefone": "Telefone ou ramal",
+            "foto": "Foto de perfil",
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _estilizar(self)
+        for nome in ("nome_completo", "email", "telefone"):
+            self.fields[nome].required = True
+
+
+class SenhaForm(PasswordChangeForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _estilizar(self)
+
 
 class UserForm(forms.ModelForm):
     senha = forms.CharField(widget=forms.PasswordInput(), required=False, label="Senha")

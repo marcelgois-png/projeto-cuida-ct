@@ -6,7 +6,7 @@
 {% block content %}
 <div class="page-toolbar">
   <div class="page-title-wrap">
-    <i class="bi bi-folder-plus page-icon" style="color:#7A2632;"></i>
+    <i class="bi bi-folder-plus page-icon cor-vinho"></i>
     <div>
       <span class="page-kicker">M&oacute;dulo de Processos</span>
       <h1 class="page-title">Cadastro e Importa&ccedil;&atilde;o de Processos</h1>
@@ -16,7 +16,7 @@
     </div>
   </div>
   <div class="d-flex gap-2 flex-wrap">
-    <a class="btn btn-primary" href="{% url 'processos:cadastro-novo' %}" style="background:#7A2632;border-color:#7A2632;">
+    <a class="btn btn-primary" href="{% url 'processos:cadastro-novo' %}">
       <i class="bi bi-plus-lg me-1"></i>Novo Processo
     </a>
     <a class="btn btn-outline-secondary" href="{% url 'processos:modelo-planilha' %}">
@@ -69,7 +69,7 @@
             <input class="form-control" type="file" name="arquivo" accept=".xlsx" required>
           </div>
           <div class="col-md-4 d-flex align-items-end">
-            <button class="btn btn-primary w-100" type="submit" style="background:#7A2632;border-color:#7A2632;">
+            <button class="btn btn-primary w-100" type="submit">
               <i class="bi bi-cloud-upload me-1"></i>Importar arquivo
             </button>
           </div>

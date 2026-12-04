@@ -44,7 +44,7 @@
 
         {# Botões no fim da linha 1 #}
         <div class="col-12 col-md-2 d-flex gap-1">
-          <button type="submit" class="btn btn-sm btn-primary flex-fill" style="background:#7A2632;border-color:#7A2632;" title="Filtrar">
+          <button type="submit" class="btn btn-sm btn-primary flex-fill" title="Filtrar">
             <i class="bi bi-search"></i>
           </button>
           <a href="{% url clear_url %}" class="btn btn-sm btn-outline-secondary flex-fill" title="Limpar filtros">
@@ -83,12 +83,10 @@
           <label class="form-label form-label-sm mb-1">A-Z</label>
           <select name="az" class="form-select form-select-sm">
             <option value="">Todos</option>
-            <option value="A" {% if f.az == "A" %}selected{% endif %}>A</option>
-            <option value="B" {% if f.az == "B" %}selected{% endif %}>B</option>
-            <option value="C" {% if f.az == "C" %}selected{% endif %}>C</option>
-            <option value="D" {% if f.az == "D" %}selected{% endif %}>D</option>
-            <option value="E" {% if f.az == "E" %}selected{% endif %}>E</option>
-            <option value="_vazio" {% if f.az == "_vazio" %}selected{% endif %}>— sem classificação</option>
+            {% for letra in az_options %}
+            <option value="{{ letra }}" {% if f.az == letra %}selected{% endif %}>{{ letra }}</option>
+            {% endfor %}
+            {% if az_tem_vazio %}<option value="_vazio" {% if f.az == "_vazio" %}selected{% endif %}>— sem classificação</option>{% endif %}
           </select>
         </div>
 

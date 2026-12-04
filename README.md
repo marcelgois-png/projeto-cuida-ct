@@ -1,16 +1,16 @@
-# Sistema CT -> SINFRA
+# Cuida CT
 
-Sistema web institucional para acompanhamento das requisições de manutenção enviadas pelo Centro de Tecnologia da UFPB à SINFRA.
+Sistema web do Centro de Tecnologia da UFPB para acompanhar as requisições de manutenção enviadas à SINFRA e os processos de obras e serviços. Em produção em https://cuida.ct.ufpb.br/.
 
 ## Stack
 
-- Django
-- HTMX
+- Django 5.2
+- HTMX 2 e Bootstrap 5.3 (vendorizados em `static/vendor/`)
 - Chart.js
 - MySQL 8 em container
 - Importação de histórico via XLSM/XLSX/CSV
 
-## Funcionalidades do V1
+## Funcionalidades
 
 - Backoffice autenticado para equipe interna
 - Painel público nativo com filtros e indicadores
@@ -18,7 +18,23 @@ Sistema web institucional para acompanhamento das requisições de manutenção 
 - Histórico de mudanças de status
 - Regras de prioridade e cálculo GUT no backend
 - Importador administrativo com suporte ao modelo atual da planilha
+- Módulo Processos: cadastro, orçamentos (com extração de PDF por IA), empenhos, priorização A-Z e painel
+- Consulta pública de requisições e processos na página inicial, para cada solicitante acompanhar seu pedido
 - APIs públicas e internas
+
+## Estrutura do código
+
+- `apps/tracker/` — módulo Requisições. As views ficam em `apps/tracker/views/`, um arquivo por tela: `base` (permissões, filtros e tabelas), `publico`, `painel_controle`, `requisicoes`, `decisoes`, `priorizacao`, `orcamento`, `gestao_listas` e `api`.
+- `apps/processos/` — módulo Processos, com as views em `apps/processos/views/`: `base` (filtros), `processos`, `painel`, `publico`, `priorizacao`, `orcamento`, `empenhos` e `importacao`.
+- `apps/accounts/` — usuários, perfis de acesso, "Meu perfil" e "Alterar senha".
+- `apps/core/` — cadastros compartilhados e verificação de saúde (`/health/`).
+- `templates/base.html` — barra superior e menu lateral no padrão visual dos painéis do CT.
+- `static/css/identidade-ct.css` — identidade visual do CT (cores, fonte, layout) por cima do `app.css`. Estilos específicos de uma tela ficam em `static/css/telas/`.
+- `static/js/filtros-ct.js` — etiquetas dos filtros ativos. Um formulário ganha etiquetas com `class="uniform-filter-form"` ou o atributo `data-filtros`.
+
+### Filtros
+
+Em todas as telas, os filtros restringem as requisições ou processos e também se ajustam entre si: cada lista mostra só as opções que existem com os demais filtros aplicados (`_smart_filter_options` em `apps/tracker/views/base.py` e `_opcoes_filtros` em `apps/processos/views/base.py`).
 
 ## Como rodar localmente
 
@@ -69,6 +85,8 @@ Via linha de comando:
 ```bash
 python manage.py importar_requisicoes "CAMINHO_DO_ARQUIVO.xlsm"
 ```
+
+No Windows, `iniciar.bat` aplica as migrações e sobe o servidor local. `scripts/enriquecer_processos_sipac.py` completa uma planilha de processos com dados públicos do SIPAC antes da importação.
 
 ## Endpoints principais
 

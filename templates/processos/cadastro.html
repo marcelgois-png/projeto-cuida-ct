@@ -6,7 +6,7 @@
 {% block content %}
 <div class="page-toolbar">
   <div class="page-title-wrap">
-    <i class="bi bi-folder-plus page-icon" style="color:#7A2632;"></i>
+    <i class="bi bi-folder-plus page-icon cor-vinho"></i>
     <div>
       <span class="page-kicker">Módulo de Processos</span>
       <h1 class="page-title">{% if object %}Editar Processo{% else %}Cadastrar Processo{% endif %}</h1>
@@ -410,7 +410,7 @@
     <a href="{% url 'processos:lista' %}" class="btn btn-outline-secondary">
       Cancelar
     </a>
-    <button type="submit" class="btn btn-primary" style="background:#7A2632;border-color:#7A2632;">
+    <button type="submit" class="btn btn-primary">
       <i class="bi bi-floppy me-1"></i>
       {% if object %}Salvar alterações{% else %}Cadastrar processo{% endif %}
     </button>

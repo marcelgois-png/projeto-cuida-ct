@@ -6,7 +6,7 @@
 {% block content %}
 <div class="page-toolbar">
   <div class="page-title-wrap">
-    <i class="bi bi-cash-stack page-icon" style="color:#7A2632;"></i>
+    <i class="bi bi-cash-stack page-icon cor-vinho"></i>
     <div>
       <span class="page-kicker">Módulo de Processos</span>
       <h1 class="page-title">Empenhos de Processos</h1>
@@ -79,7 +79,6 @@
   <div class="card-header d-flex justify-content-between align-items-center py-2">
     <h3 class="section-title mb-0"><i class="bi bi-receipt me-2"></i>Notas de Empenho</h3>
     <button class="btn btn-sm btn-primary"
-            style="background:#7A2632;border-color:#7A2632;"
             hx-get="{% url 'processos:empenho-nota-add' %}"
             hx-target="#nota-form-container"
             hx-swap="innerHTML">

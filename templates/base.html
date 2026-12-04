@@ -54,6 +54,9 @@
         </button>
         <ul class="dropdown-menu dropdown-menu-end menu-usuario">
           <li><div class="dropdown-header">{% if request.user.matricula %}Mat. {{ request.user.matricula }}{% else %}Matrícula não informada{% endif %}</div></li>
+          <li><a class="dropdown-item" href="{% url 'meu-perfil' %}">{% icone "perfil" %}Meu perfil</a></li>
+          <li><a class="dropdown-item" href="{% url 'alterar-senha' %}">{% icone "chave" %}Alterar senha</a></li>
+          <li><hr class="dropdown-divider"></li>
           {% if request.user.is_admin %}
             <li><a class="dropdown-item" href="{% url 'user-list' %}">{% icone "usuarios" %}Usuários</a></li>
             <li><a class="dropdown-item" href="{% url 'internal-gestao-listas' %}">{% icone "listas" %}Gestão de listas</a></li>

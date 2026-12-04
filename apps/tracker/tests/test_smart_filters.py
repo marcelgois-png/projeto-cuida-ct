@@ -160,6 +160,14 @@ class SmartFiltersTests(TestCase):
         self.assertEqual(response.context["filters"]["divisoes"], ["Instalacoes Eletricas"])
         self.assertEqual(response.context["filters"]["servicos"], ["Disjuntor"])
 
+    def test_home_consulta_filters_limit_each_other(self):
+        response = self.client.get(reverse("home-consulta-req"), {"predio": "Bloco A"}, HTTP_HX_REQUEST="true")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("Carlos", response.context["filters"]["requisitantes"])
+        self.assertIn("Maria", response.context["filters"]["requisitantes"])
+        self.assertEqual(response.context["filters"]["predios"], ["Bloco A", "Bloco B"])
+
     def test_decisoes_panel_uses_same_mutual_filter_logic(self):
         self.client.login(username="smart_director", password="segredo")
 

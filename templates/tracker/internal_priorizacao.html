@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Prioriza&ccedil;&atilde;o de Requisi&ccedil;&otilde;es | Cuida CT{% endblock %}
 
@@ -112,21 +113,7 @@
   </div>
 </div>
 
-<style>
-  @media print {
-    #sidebar, #topbar, #btn-hamburger,
-    .page-toolbar, .filter-bar, #priorizacao-results,
-    h6.text-uppercase, .card:not(#visita-card),
-    #visita-card .card-header button,
-    #visita-card .card-header label,
-    #visita-card .card-header input,
-    .no-print { display: none !important; }
-    #visita-card { box-shadow: none !important; border: none !important; }
-    #main-wrapper { margin-left: 0 !important; margin-top: 0 !important; }
-    #visita-print-header { display: block !important; }
-  }
-  #visita-print-header { display: none; }
-</style>
+<link rel="stylesheet" href="{% static 'css/telas/priorizacao.css' %}">
 
 <div id="visita-print-header" class="mb-3">
   <strong>CT/UFPB &mdash; Prepara&ccedil;&atilde;o de Visita</strong>
