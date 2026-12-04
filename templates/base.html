@@ -33,7 +33,10 @@
     <h1><a class="home" href="{% url 'public-dashboard' %}" title="Voltar ao início">Cuida CT</a></h1>
     <span>
       {% if request.resolver_match.app_name == 'processos' %}Manutenção predial · Processos
-      {% elif request.resolver_match.url_name == 'hub-modulo' or '/painel/' in request.path %}Manutenção predial · Área interna
+      {% elif request.resolver_match.url_name == 'hub-modulo' %}Manutenção predial · Escolha do módulo
+      {% elif request.resolver_match.url_name in 'user-list user-create user-update internal-gestao-listas' %}Manutenção predial · Administração
+      {% elif request.resolver_match.url_name in 'meu-perfil alterar-senha' %}Manutenção predial · Minha conta
+      {% elif '/painel/' in request.path %}Manutenção predial · Requisições
       {% else %}Manutenção predial · Painel público{% endif %}
     </span>
   </div>
@@ -114,7 +117,7 @@
         <a href="{% url 'internal-encaminhamentos' %}" class="item" title="Mesa da Assessoria"{% if rn == 'internal-encaminhamentos' %} aria-current="page"{% endif %}>{% icone "enviar" %}<span>Mesa da Assessoria</span>{% if sidebar_assessoria_count %}<b class="qt-al">{{ sidebar_assessoria_count }}</b>{% endif %}</a>
       {% endif %}
     {% endif %}
-    <div class="rot">Área interna</div>
+    <div class="rot">Módulos</div>
     <a href="{% url 'hub-modulo' %}" class="item" title="Trocar módulo">{% icone "voltar" %}<span>Trocar módulo</span></a>
   {% else %}
     <div class="rot">Equipe do CT</div>
